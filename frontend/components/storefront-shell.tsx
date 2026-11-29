@@ -1088,6 +1088,44 @@ export function FloatingCartBar() {
 const BACK_TO_TOP_SHOW_AFTER = 700; // px scrolled before it can appear
 const BACK_TO_TOP_HIDE_BELOW = 400; // always hidden this close to the top
 
+/* Every newly opened page starts at the very top. Next.js only scrolls the
+   page content into view, which leaves it sitting under the fixed top bar.
+   Back/forward keeps the browser's own scroll restore, and changes that stay
+   on the same page (sort chips, filters, category tabs) don't jump. */
+function ScrollResetInner() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  // A different product counts as a new page; other query changes don't
+  const key = pathname === "/product" ? `${pathname}?${searchParams.get("pid") ?? ""}` : pathname;
+  const lastKey = useRef<string | null>(null);
+  const fromHistory = useRef(false);
+
+  useEffect(() => {
+    const onPop = () => { fromHistory.current = true; };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  useEffect(() => {
+    const first = lastKey.current === null;
+    const changed = lastKey.current !== key;
+    lastKey.current = key;
+    if (first || !changed) return;
+    if (fromHistory.current) { fromHistory.current = false; return; }
+    const toTop = () => window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    toTop();
+    // Run again after Next.js has done its own scroll for the new page
+    const t = window.setTimeout(toTop, 0);
+    return () => window.clearTimeout(t);
+  }, [key]);
+
+  return null;
+}
+
+export function ScrollReset() {
+  return <Suspense fallback={null}><ScrollResetInner /></Suspense>;
+}
+
 export function BackToTop() {
   const pathname = usePathname();
   const [visible, setVisible] = useState(false);
@@ -1182,7 +1220,6 @@ export function SiteFooter() {
       <div className="hcs-footer-bottom">
         <span>© {year} Hyderabad Cue Sports. All rights reserved.</span>
         <span className="hcs-footer-pay" aria-label="Payment methods we accept">
-          <span>UPI</span>
           <span>Visa</span>
           <span>Mastercard</span>
           <span>RuPay</span>
