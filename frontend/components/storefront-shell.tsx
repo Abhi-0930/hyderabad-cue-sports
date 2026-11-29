@@ -1219,9 +1219,6 @@ export function SiteFooter() {
 
       <div className="hcs-footer-bottom">
         <span>© {year} Hyderabad Cue Sports. All rights reserved.</span>
-        <span className="hcs-footer-pay" aria-label="Payment methods we accept">
-          <span>RuPay</span>
-        </span>
       </div>
     </footer>
   );
