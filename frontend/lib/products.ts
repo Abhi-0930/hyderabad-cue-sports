@@ -395,7 +395,10 @@ export const getProduct = (slug: string) => products.find((product) => product.s
 
 export async function fetchStorefrontProducts(): Promise<Product[]> {
   try {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+    // No backend configured: use the built-in catalog. Never fall back to
+    // localhost, which in a visitor's browser means their own device.
+    if (!apiUrl) return products;
     const res = await fetch(`${apiUrl}/api/products`, { cache: "no-store" });
     if (!res.ok) return products;
     const json = await res.json();
@@ -410,7 +413,8 @@ export async function fetchStorefrontProducts(): Promise<Product[]> {
 
 export async function fetchStorefrontProductBySlug(slug: string): Promise<Product | undefined> {
   try {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+    if (!apiUrl) return getProduct(slug);
     const res = await fetch(`${apiUrl}/api/products/${encodeURIComponent(slug)}`, { cache: "no-store" });
     if (res.ok) {
       const json = await res.json();
