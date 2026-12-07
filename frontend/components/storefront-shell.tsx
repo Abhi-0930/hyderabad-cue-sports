@@ -40,6 +40,7 @@ import { apiFetch, type AuthUser } from "@/lib/api";
 import { buildProductUrl, buildShopUrl, buildLoginUrl } from "@/lib/url";
 import { toast } from "sonner";
 import { SearchBox } from "@/components/search-suggest";
+import { LocationPicker, formatLocationShort, useDeliveryLocation } from "@/components/location-picker";
 
 type CartItem = Product & { quantity: number };
 type StorefrontContextValue = {
@@ -325,13 +326,6 @@ function TableLightIcon({ className = "", color = "currentColor" }: { className?
 }
 
 
-const defaultDeliveryAddresses = [
-  { id: "addr-1", title: "1226 University Dr", subtitle: "Banjara Hills, Hyderabad 500034" },
-  { id: "addr-2", title: "Plot 42, Road No 36", subtitle: "Jubilee Hills, Hyderabad 500033" },
-  { id: "addr-3", title: "Flat 4B, Sree Heights", subtitle: "Road No 12, Banjara Hills 500034" },
-  { id: "addr-4", title: "Financial District", subtitle: "Nanakramguda, Gachibowli 500032" },
-];
-
 /** Store WhatsApp number (placeholder until the real one is confirmed) — used by every WhatsApp button */
 export const WHATSAPP_NUMBER = "919999999999";
 export const whatsappUrl = (message = "Hi, I have an enquiry regarding Hyderabad Cue Sports") =>
@@ -445,9 +439,9 @@ export function SiteHeader() {
   const [mobileExpandedCat, setMobileExpandedCat] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [isScrolled, setIsScrolled] = useState(false);
-  const [selectedAddress, setSelectedAddress] = useState("1226 University Dr");
+  const { location: deliveryLocation, setLocation: setDeliveryLocation } = useDeliveryLocation();
   const [addressModalOpen, setAddressModalOpen] = useState(false);
-  const [customPincode, setCustomPincode] = useState("");
+  const closeAddressModal = useCallback(() => setAddressModalOpen(false), []);
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   // Sticky search: the compact bar (search + account + cart) switches on the moment the
@@ -662,15 +656,18 @@ export function SiteHeader() {
                 <div className="mobile-delivery-box">
                   <div className="mobile-delivering-label">
                     <MapPin size={13} className="mobile-map-pin" />
-                    <span>Delivering to</span>
+                    <span>
+                      {user?.fullName ? `Deliver to ${user.fullName.trim().split(/\s+/)[0]}` : "Deliver to"}
+                    </span>
                   </div>
                   <button
                     type="button"
                     onClick={() => setAddressModalOpen(true)}
-                    className="mobile-address-toggle"
-                    aria-label="Change delivery location"
+                    className={`mobile-address-toggle ${deliveryLocation ? "" : "is-empty"}`}
+                    aria-haspopup="dialog"
+                    aria-label={`Delivery location: ${formatLocationShort(deliveryLocation)}. Change`}
                   >
-                    <span>{selectedAddress}</span>
+                    <span>{formatLocationShort(deliveryLocation)}</span>
                     <ChevronDown size={14} strokeWidth={2.5} />
                   </button>
                 </div>
@@ -709,76 +706,17 @@ export function SiteHeader() {
             <CategoryRail variant="mobile" />
           </div>
 
-        {/* Address Modal Bottom Sheet */}
-        {addressModalOpen && (
-          <div className="mobile-address-overlay" onClick={() => setAddressModalOpen(false)}>
-            <div className="mobile-address-sheet" onClick={(e) => e.stopPropagation()}>
-              <div className="mobile-address-header">
-                <h3 className="mobile-address-title">Select Delivery Location</h3>
-                <button
-                  type="button"
-                  onClick={() => setAddressModalOpen(false)}
-                  className="mobile-modal-close"
-                  aria-label="Close"
-                >
-                  <X size={18} />
-                </button>
-              </div>
-
-              <div className="mobile-address-list">
-                {defaultDeliveryAddresses.map((addr) => {
-                  const isSelected = selectedAddress === addr.title;
-                  return (
-                    <button
-                      key={addr.id}
-                      type="button"
-                      className={`mobile-address-card ${isSelected ? "selected" : ""}`}
-                      onClick={() => {
-                        setSelectedAddress(addr.title);
-                        setAddressModalOpen(false);
-                        showToast(`Delivering to ${addr.title}`, "success");
-                      }}
-                    >
-                      <div className="mobile-address-meta">
-                        <span className="mobile-address-line1">{addr.title}</span>
-                        <span className="mobile-address-line2">{addr.subtitle}</span>
-                      </div>
-                      {isSelected && (
-                        <div className="mobile-address-check">
-                          <Check size={14} />
-                        </div>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="mobile-pincode-row">
-                <input
-                  type="text"
-                  value={customPincode}
-                  onChange={(e) => setCustomPincode(e.target.value)}
-                  placeholder="Enter locality or pincode..."
-                  className="mobile-pincode-input"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (customPincode.trim()) {
-                      setSelectedAddress(customPincode.trim());
-                      setAddressModalOpen(false);
-                      showToast(`Delivering to ${customPincode.trim()}`, "success");
-                      setCustomPincode("");
-                    }
-                  }}
-                  className="mobile-pincode-btn"
-                >
-                  Apply
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+        {/* Delivery location picker (bottom sheet on phones, dialog on desktop) */}
+        <LocationPicker
+          open={addressModalOpen}
+          onClose={closeAddressModal}
+          value={deliveryLocation}
+          user={user}
+          onSelect={(loc) => {
+            setDeliveryLocation(loc);
+            showToast(`Delivering to ${formatLocationShort(loc)}`, "success");
+          }}
+        />
 
         {/* Mobile Account Menu Bottom Sheet */}
         {accountMenuOpen && (
