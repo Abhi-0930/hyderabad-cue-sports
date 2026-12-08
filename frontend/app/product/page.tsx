@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { ProductPage } from "@/components/pages";
 import { resolveProductFromQueryParams, verifyProductUrlSignature } from "@/lib/url";
-import { Loader2 } from "lucide-react";
+import { CircleNotch as Loader2 } from "@phosphor-icons/react";
 
 function ProductQueryContent() {
   const searchParams = useSearchParams();
