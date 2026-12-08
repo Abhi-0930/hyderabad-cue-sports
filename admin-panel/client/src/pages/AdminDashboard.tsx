@@ -1,4 +1,4 @@
-import { ArrowUpRight, Boxes, IndianRupee, PackageCheck, ShoppingCart, Sparkles, Trophy, UsersRound } from "lucide-react";
+import { ArrowUpRight, Stack as Boxes, CurrencyInr as IndianRupee, Package as PackageCheck, ShoppingCartSimple as ShoppingCart, Sparkle as Sparkles, Trophy, Users as UsersRound } from "@phosphor-icons/react";
 import { activity, formatINR, orders, products } from "@/data/mockData";
 import { Button, MetricCard, SectionCard, StatusBadge } from "@/components/admin/Primitives";
 import { CategoryChart, RevenueBreakdown, SalesTrendChart } from "@/components/admin/Charts";
