@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
+import { CaretLeft as ChevronLeft } from "@phosphor-icons/react";
 import { LocationPanel, formatLocationShort, useDeliveryLocation, type DeliveryLocation } from "@/components/location-picker";
 import { showToast, useStorefront } from "@/components/storefront-shell";
 import { safeNextPath } from "@/lib/url";
@@ -35,7 +35,7 @@ export default function LocationPage() {
     <div className="hcs-loc-page">
       <header className="hcs-loc-page-bar">
         <button type="button" className="hcs-loc-page-back" onClick={goBack} aria-label="Go back">
-          <ChevronLeft size={24} strokeWidth={2.2} />
+          <ChevronLeft weight="bold" size={24} />
         </button>
         <div className="hcs-loc-page-heading">
           <h1>Select delivery location</h1>
