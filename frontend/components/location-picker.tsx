@@ -85,7 +85,7 @@ export async function lookupPincode(pincode: string): Promise<DeliveryLocation |
   return { area: office.Name, city, state: office.State, pincode, source: "pincode" };
 }
 
-async function reverseGeocode(lat: number, lng: number): Promise<DeliveryLocation> {
+export async function reverseGeocode(lat: number, lng: number): Promise<DeliveryLocation> {
   const url = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=en`;
   const res = await fetch(url);
   if (!res.ok) throw new Error("reverse geocode failed");
