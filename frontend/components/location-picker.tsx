@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Check, ChevronRight, Crosshair, Home, Loader2, MapPin, Search } from "lucide-react";
+import { Check, CaretRight as ChevronRight, Crosshair, House as Home, CircleNotch as Loader2, MapPin, MagnifyingGlass as Search } from "@phosphor-icons/react";
 import { apiFetch, type AuthUser } from "@/lib/api";
 import { buildLoginUrl } from "@/lib/url";
 
@@ -337,7 +337,7 @@ export function LocationPanel({ value, onSelect, user, returnPath }: Props) {
                       </span>
                     </span>
                     <span className={`hcs-loc-radio ${selected ? "is-on" : ""}`} aria-hidden="true">
-                      {selected && <Check size={12} strokeWidth={3} />}
+                      {selected && <Check weight="bold" size={12} />}
                     </span>
                   </button>
                 </li>
