@@ -40,7 +40,10 @@ import { apiFetch, type AuthUser } from "@/lib/api";
 import { buildProductUrl, buildShopUrl, buildLoginUrl } from "@/lib/url";
 import { toast } from "sonner";
 import { SearchBox } from "@/components/search-suggest";
-import { LocationPicker, formatLocationShort, useDeliveryLocation } from "@/components/location-picker";
+import { formatLocationShort, useDeliveryLocation } from "@/components/location-picker";
+
+/** Full-screen pages that hide the site header, footer and floating bars */
+const FULL_SCREEN_ROUTES = ["/login", "/location"];
 
 type CartItem = Product & { quantity: number };
 type StorefrontContextValue = {
@@ -440,8 +443,6 @@ export function SiteHeader() {
   const [search, setSearch] = useState("");
   const [isScrolled, setIsScrolled] = useState(false);
   const { location: deliveryLocation, setLocation: setDeliveryLocation } = useDeliveryLocation();
-  const [addressModalOpen, setAddressModalOpen] = useState(false);
-  const closeAddressModal = useCallback(() => setAddressModalOpen(false), []);
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   // Sticky search: the compact bar (search + account + cart) switches on the moment the
@@ -494,7 +495,7 @@ export function SiteHeader() {
     };
   }, [pathname, isHome]);
 
-  if (pathname === "/login") return null;
+  if (FULL_SCREEN_ROUTES.includes(pathname)) return null;
 
   const handleAccountClick = (ref: string) => {
     if (!user) {
@@ -662,9 +663,11 @@ export function SiteHeader() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => setAddressModalOpen(true)}
+                    onClick={() => {
+                      const here = `${window.location.pathname}${window.location.search}`;
+                      router.push(`/location?next=${encodeURIComponent(here)}`);
+                    }}
                     className={`mobile-address-toggle ${deliveryLocation ? "" : "is-empty"}`}
-                    aria-haspopup="dialog"
                     aria-label={`Delivery location: ${formatLocationShort(deliveryLocation)}. Change`}
                   >
                     <span>{formatLocationShort(deliveryLocation)}</span>
@@ -705,18 +708,6 @@ export function SiteHeader() {
             {/* Mobile SQUIRCLE Category Cards Rail */}
             <CategoryRail variant="mobile" />
           </div>
-
-        {/* Delivery location picker (bottom sheet on phones, dialog on desktop) */}
-        <LocationPicker
-          open={addressModalOpen}
-          onClose={closeAddressModal}
-          value={deliveryLocation}
-          user={user}
-          onSelect={(loc) => {
-            setDeliveryLocation(loc);
-            showToast(`Delivering to ${formatLocationShort(loc)}`, "success");
-          }}
-        />
 
         {/* Mobile Account Menu Bottom Sheet */}
         {accountMenuOpen && (
@@ -920,7 +911,7 @@ function MobileBottomNav({ cartCount, onCart, onAccount, accountActive }: {
   accountActive: boolean;
 }) {
   const pathname = usePathname();
-  if (pathname === "/checkout") return null; // checkout has its own bottom bar
+  if (pathname === "/checkout" || pathname === "/location") return null; // checkout has its own bottom bar
 
   const current = accountActive || pathname === "/login" ? "account"
     : pathname === "/" ? "home"
@@ -981,7 +972,7 @@ export function FloatingCartBar() {
   const pathname = usePathname();
   const count = cart.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const visible = count > 0 && !cartOpen && pathname !== "/login" && pathname !== "/checkout";
+  const visible = count > 0 && !cartOpen && !FULL_SCREEN_ROUTES.includes(pathname) && pathname !== "/checkout";
   const shownSubtotal = useCountUp(subtotal);
 
   // Bounce the bar when an added item "lands" (timed to the fly-to-cart animation).
@@ -1089,7 +1080,7 @@ export function BackToTop() {
     return () => window.removeEventListener("scroll", onScroll);
   }, [pathname]);
 
-  if (pathname === "/login") return null;
+  if (FULL_SCREEN_ROUTES.includes(pathname)) return null;
   return (
     <button
       type="button"
@@ -1117,7 +1108,7 @@ const FOOTER_SIZE_LINKS = ["8 FT", "10 FT", "12 FT"].map((size) => ({
 
 export function SiteFooter() {
   const pathname = usePathname();
-  if (pathname === "/login" || pathname === "/categories") return null;
+  if (FULL_SCREEN_ROUTES.includes(pathname) || pathname === "/categories") return null;
   const year = new Date().getFullYear();
 
   return (
