@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
-import { Loader2, Send, User, Sparkles } from "lucide-react";
+import { CircleNotch as Loader2, PaperPlaneRight as Send, User, Sparkle as Sparkles } from "@phosphor-icons/react";
 import { useState, useEffect, useRef } from "react";
 import { Streamdown } from "streamdown";
 
