@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import { ShoppingCart } from "lucide-react";
+import { ShoppingCartSimple as ShoppingCart } from "@phosphor-icons/react";
 import { useStorefront } from "@/components/storefront-shell";
 
 interface AnimatedAddToCartProps {
