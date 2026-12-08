@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BadgeCheck, Box, CalendarClock, ChevronLeft, ChevronRight, MapPin, MessageCircle, Minus, Plus, ShieldCheck, ShoppingCart, Sparkles, Star, Truck, Wrench, Zap } from "lucide-react";
+import { SealCheck as BadgeCheck, Package as Box, CalendarCheck as CalendarClock, CaretLeft as ChevronLeft, CaretRight as ChevronRight, MapPin, ChatCircleDots as MessageCircle, Minus, Plus, ShieldCheck, ShoppingCartSimple as ShoppingCart, Sparkle as Sparkles, Star, Truck, Wrench, Lightning as Zap } from "@phosphor-icons/react";
 import { formatInr, Product, products } from "@/lib/products";
 import { getProductReviews, summarizeReviews } from "@/lib/reviews";
 import { buildLoginUrl, buildProductUrl } from "@/lib/url";
@@ -74,7 +74,7 @@ function Gallery({ product }: { product: Product }) {
 function Stars({ value, size = 14 }: { value: number; size?: number }) {
   return (
     <span className="pd-stars" aria-label={`${value} out of 5`}>
-      {[1, 2, 3, 4, 5].map((i) => <Star key={i} size={size} className={i <= Math.round(value) ? "on" : ""} fill="currentColor" strokeWidth={0} />)}
+      {[1, 2, 3, 4, 5].map((i) => <Star weight="fill" key={i} size={size} className={i <= Math.round(value) ? "on" : ""} />)}
     </span>
   );
 }
@@ -233,7 +233,7 @@ export function ProductDetailView({ product }: { product: Product }) {
 
           {summary.total > 0 && (
             <a href="#reviews" className="pd-rating-row">
-              <span className="pd-rating-pill">{summary.average.toFixed(1)} <Star size={12} fill="currentColor" strokeWidth={0} /></span>
+              <span className="pd-rating-pill">{summary.average.toFixed(1)} <Star weight="fill" size={12} /></span>
               <span>{summary.total} ratings &amp; reviews</span>
             </a>
           )}
@@ -352,7 +352,7 @@ export function ProductDetailView({ product }: { product: Product }) {
               <div className="pd-review-bars">
                 {summary.counts.map(({ star, count }) => (
                   <div key={star} className="pd-review-bar">
-                    <span>{star} <Star size={11} fill="currentColor" strokeWidth={0} /></span>
+                    <span>{star} <Star weight="fill" size={11} /></span>
                     <div className="pd-bar-track"><div className={`pd-bar-fill s${star}`} style={{ width: `${(count / summary.total) * 100}%` }} /></div>
                     <span className="pd-bar-count">{count}</span>
                   </div>
@@ -363,7 +363,7 @@ export function ProductDetailView({ product }: { product: Product }) {
               {reviews.map((r) => (
                 <article key={r.id} className="pd-review">
                   <div className="pd-review-top">
-                    <span className={`pd-review-pill ${r.rating >= 4 ? "good" : r.rating === 3 ? "ok" : "bad"}`}>{r.rating} <Star size={11} fill="currentColor" strokeWidth={0} /></span>
+                    <span className={`pd-review-pill ${r.rating >= 4 ? "good" : r.rating === 3 ? "ok" : "bad"}`}>{r.rating} <Star weight="fill" size={11} /></span>
                     <h3>{r.title}</h3>
                   </div>
                   <p>{r.body}</p>
