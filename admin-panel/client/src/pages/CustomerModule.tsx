@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ChevronLeft, ChevronRight, Download, Mail, MoreHorizontal, Pencil, Phone, Plus, Search, Save } from "lucide-react";
+import { ArrowLeft, CaretLeft as ChevronLeft, CaretRight as ChevronRight, DownloadSimple as Download, EnvelopeSimple as Mail, DotsThree as MoreHorizontal, PencilSimple as Pencil, Phone, Plus, MagnifyingGlass as Search, FloppyDisk as Save } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { formatINR } from "@/data/mockData";
 import { Badge, Button, EmptyState, LoadingState, SectionCard, SelectField, SortIcon } from "@/components/admin/Primitives";
