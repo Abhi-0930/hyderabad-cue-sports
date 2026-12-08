@@ -43,7 +43,7 @@ import { SearchBox } from "@/components/search-suggest";
 import { formatLocationShort, useDeliveryLocation } from "@/components/location-picker";
 
 /** Full-screen pages that hide the site header, footer and floating bars */
-const FULL_SCREEN_ROUTES = ["/login", "/location"];
+const FULL_SCREEN_ROUTES = ["/login", "/location", "/checkout"];
 
 type CartItem = Product & { quantity: number };
 type StorefrontContextValue = {
