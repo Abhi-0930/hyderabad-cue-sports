@@ -3,7 +3,7 @@
 import { FormEvent, ReactNode, RefObject, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
-import { Search } from "lucide-react";
+import { MagnifyingGlass as Search } from "@phosphor-icons/react";
 import { Product, products } from "@/lib/products";
 import { matchesQuery, searchProducts, tokenize } from "@/lib/search";
 import { buildProductUrl, buildShopUrl } from "@/lib/url";
