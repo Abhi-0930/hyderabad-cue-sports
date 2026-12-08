@@ -12,7 +12,7 @@ import { SearchBox } from "@/components/search-suggest";
 import { formatLocationShort, useDeliveryLocation } from "@/components/location-picker";
 
 /** Full-screen pages that hide the site header, footer and floating bars */
-const FULL_SCREEN_ROUTES = ["/login", "/location", "/checkout"];
+const FULL_SCREEN_ROUTES = ["/login", "/location", "/checkout", "/address/new"];
 
 type CartItem = Product & { quantity: number };
 type StorefrontContextValue = {
@@ -881,7 +881,7 @@ function MobileBottomNav({ cartCount, onCart, onAccount, accountActive }: {
   accountActive: boolean;
 }) {
   const pathname = usePathname();
-  if (pathname === "/checkout" || pathname === "/location") return null; // checkout has its own bottom bar
+  if (pathname === "/checkout" || pathname === "/location" || pathname === "/address/new") return null; // these have their own bottom bars
 
   const current = accountActive || pathname === "/login" ? "account"
     : pathname === "/" ? "home"
