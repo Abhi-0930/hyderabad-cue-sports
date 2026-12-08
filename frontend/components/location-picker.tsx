@@ -75,7 +75,7 @@ export function useDeliveryLocation() {
 
 type PostOffice = { Name: string; District: string; State: string; Division?: string };
 
-async function lookupPincode(pincode: string): Promise<DeliveryLocation | null> {
+export async function lookupPincode(pincode: string): Promise<DeliveryLocation | null> {
   const res = await fetch(`https://api.postalpincode.in/pincode/${pincode}`);
   if (!res.ok) throw new Error("lookup failed");
   const json = (await res.json()) as Array<{ Status: string; PostOffice: PostOffice[] | null }>;
