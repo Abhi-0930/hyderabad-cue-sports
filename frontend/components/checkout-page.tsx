@@ -3,27 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import {
-  BadgeCheck,
-  Banknote,
-  Building2,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  CreditCard,
-  Home,
-  Loader2,
-  Lock,
-  MessageCircle,
-  Minus,
-  Plus,
-  ShieldCheck,
-  ShoppingCart,
-  Smartphone,
-  Trash2,
-  Truck,
-  Wrench,
-} from "lucide-react";
+import { SealCheck as BadgeCheck, Money as Banknote, Buildings as Building2, Check, CaretLeft as ChevronLeft, CaretRight as ChevronRight, CreditCard, House as Home, CircleNotch as Loader2, Lock, ChatCircleDots as MessageCircle, Minus, Plus, ShieldCheck, ShoppingCartSimple as ShoppingCart, DeviceMobile as Smartphone, Trash as Trash2, Truck, Wrench } from "@phosphor-icons/react";
 import { formatInr, products } from "@/lib/products";
 import { apiFetch } from "@/lib/api";
 import { buildLoginUrl, buildProductUrl } from "@/lib/url";
@@ -139,7 +119,7 @@ function Section({
     <section className={`ck-section is-${state}`} aria-current={state === "active" ? "step" : undefined}>
       <header className="ck-section-head">
         <span className="ck-section-num" aria-hidden="true">
-          {state === "done" ? <Check size={14} strokeWidth={3} /> : n}
+          {state === "done" ? <Check weight="bold" size={14} /> : n}
         </span>
         <div className="ck-section-title">
           <h2>{title}</h2>
@@ -361,7 +341,7 @@ export function CheckoutPage() {
       <div className="ck-page">
         <CheckoutHeader step={1} />
         <div className="ck-empty">
-          <span className="ck-empty-icon"><ShoppingCart size={32} strokeWidth={1.6} /></span>
+          <span className="ck-empty-icon"><ShoppingCart size={32} /></span>
           <h1>Your cart is empty</h1>
           <p>Add tables, cues and accessories to your cart and check out here.</p>
           <Link href="/shop" className="ck-btn ck-btn-primary">Continue shopping</Link>
@@ -666,7 +646,7 @@ function CheckoutHeader({ step, onStep }: { step: Step; onStep?: (s: Step) => vo
           return (
             <li key={label} className={state}>
               <button type="button" onClick={() => onStep?.(n)} disabled={!onStep || n >= step} aria-current={step === n ? "step" : undefined}>
-                <span className="ck-step-dot">{step > n ? <Check size={12} strokeWidth={3} /> : n}</span>
+                <span className="ck-step-dot">{step > n ? <Check weight="bold" size={12} /> : n}</span>
                 <span>{label}</span>
               </button>
             </li>
