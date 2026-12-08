@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Bell, ChevronDown, CircleHelp, Command, FolderTree, LayoutDashboard, Menu, Package, PanelLeftClose, PanelLeftOpen, Search, ShoppingBag, Boxes, Users, X, LayoutTemplate, LogOut } from "lucide-react";
+import { Bell, CaretDown as ChevronDown, Question as CircleHelp, Command, TreeStructure as FolderTree, SquaresFour as LayoutDashboard, List as Menu, Package, SidebarSimple as PanelLeftClose, SidebarSimple as PanelLeftOpen, MagnifyingGlass as Search, ShoppingBagOpen as ShoppingBag, Stack as Boxes, Users, X, Layout as LayoutTemplate, SignOut as LogOut } from "@phosphor-icons/react";
 import type { NavItem, NavKey } from "@/types/admin";
 import type { AdminUser } from "@/pages/AdminLogin";
 
