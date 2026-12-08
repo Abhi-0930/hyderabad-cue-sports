@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowDownWideNarrow, ArrowUpNarrowWide, SlidersHorizontal, ThumbsUp, TrendingUp, X } from "lucide-react";
+import { SortDescending as ArrowDownWideNarrow, SortAscending as ArrowUpNarrowWide, SlidersHorizontal, ThumbsUp, TrendUp as TrendingUp, X } from "@phosphor-icons/react";
 import type { Product } from "@/lib/products";
 import { matchesQuery } from "@/lib/search";
 import { mobileCategories } from "@/components/storefront-shell";
@@ -182,7 +182,7 @@ export function ShopToolbar({ allProducts, resultCount }: { allProducts: Product
       <div className="shop-sort-chips" role="group" aria-label="Sort products">
         {SORT_OPTIONS.map((o) => (
           <button key={o.id} type="button" className={`shop-sort-chip ${current.sort === o.id ? "is-active" : ""}`} aria-pressed={current.sort === o.id} onClick={() => setSort(o.id)}>
-            <o.icon size={14} strokeWidth={2} className="shop-sort-icon" aria-hidden="true" />
+            <o.icon size={14} weight="bold" className="shop-sort-icon" aria-hidden="true" />
             {o.label}
           </button>
         ))}
