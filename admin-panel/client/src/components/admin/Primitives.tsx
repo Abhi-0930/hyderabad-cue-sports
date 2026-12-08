@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
-import { Check, ChevronDown, ChevronUp, Search, SlidersHorizontal } from "lucide-react";
+import { Check, CaretDown as ChevronDown, CaretUp as ChevronUp, MagnifyingGlass as Search, SlidersHorizontal } from "@phosphor-icons/react";
 import type { OrderStatus, InventoryStatus } from "@/types/admin";
 
 export type SelectOption = string | { label: string; value: string };
@@ -52,7 +52,7 @@ export function Checkbox({
           className="custom-checkbox-input"
         />
         <span className="custom-checkbox-box">
-          <Check size={9} strokeWidth={3.5} className="custom-checkbox-icon" />
+          <Check weight="bold" size={9} className="custom-checkbox-icon" />
         </span>
       </span>
       {(label || description) && (
