@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useMemo, useState } from "react";
-import { ArrowRight, Check, ChevronRight, Ruler, Star } from "lucide-react";
+import { ArrowRight, Check, CaretRight as ChevronRight, Ruler, Star } from "@phosphor-icons/react";
 import { formatInr, products } from "@/lib/products";
 import { useStorefront, whatsappUrl } from "@/components/storefront-shell";
 
@@ -105,7 +105,7 @@ export function CustomerReviews() {
             <figure className="home-review-card" key={i}>
               <div className="home-review-stars" aria-label="5 out of 5 stars">
                 {Array.from({ length: 5 }).map((_, k) => (
-                  <Star key={k} size={15} fill="currentColor" strokeWidth={0} />
+                  <Star weight="fill" key={k} size={15} />
                 ))}
               </div>
               <blockquote>“{r.text}”</blockquote>
@@ -199,7 +199,7 @@ export function NewsletterSignup() {
         {subscribed ? (
           <div className="home-newsletter-done" role="status">
             <span aria-hidden="true">
-              <Check size={18} strokeWidth={2.6} />
+              <Check weight="bold" size={18} />
             </span>
             You’re on the list.
           </div>
