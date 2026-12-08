@@ -3,6 +3,7 @@ import { COOKIE_NAME, UNAUTHED_ERR_MSG } from '@shared/const';
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { httpBatchLink, TRPCClientError } from "@trpc/client";
 import { createRoot } from "react-dom/client";
+import { IconContext } from "@phosphor-icons/react";
 import superjson from "superjson";
 import App from "./App";
 import { startLogin } from "./const";
@@ -75,7 +76,10 @@ const trpcClient = trpc.createClient({
 createRoot(document.getElementById("root")!).render(
   <trpc.Provider client={trpcClient} queryClient={queryClient}>
     <QueryClientProvider client={queryClient}>
-      <App />
+      {/* Phosphor icons app-wide: 24px unless a size or size-* class is given */}
+      <IconContext.Provider value={{ size: 24 }}>
+        <App />
+      </IconContext.Provider>
     </QueryClientProvider>
   </trpc.Provider>
 );
