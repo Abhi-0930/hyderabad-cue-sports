@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowLeft, ChevronDown, ChevronRight, GripVertical, MoreHorizontal, Pencil, Plus, Save, Trash2 } from "lucide-react";
+import { ArrowLeft, CaretDown as ChevronDown, CaretRight as ChevronRight, DotsSixVertical as GripVertical, DotsThree as MoreHorizontal, PencilSimple as Pencil, Plus, FloppyDisk as Save, Trash as Trash2 } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { categories as seedCategories } from "@/data/phase2Data";
 import { Button, EmptyState, SectionCard, SelectField, StatusBadge } from "@/components/admin/Primitives";
