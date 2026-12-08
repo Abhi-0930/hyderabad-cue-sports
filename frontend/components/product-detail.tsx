@@ -3,11 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BadgeCheck, ChevronLeft, ChevronRight, MessageCircle, Minus, Plus, ShieldCheck, ShoppingCart, Star, Zap } from "lucide-react";
+import { BadgeCheck, Box, CalendarClock, ChevronLeft, ChevronRight, MapPin, MessageCircle, Minus, Plus, ShieldCheck, ShoppingCart, Sparkles, Star, Truck, Wrench, Zap } from "lucide-react";
 import { formatInr, Product, products } from "@/lib/products";
 import { getProductReviews, summarizeReviews } from "@/lib/reviews";
 import { buildLoginUrl, buildProductUrl } from "@/lib/url";
 import { mobileCategories, ProductCard, useStorefront, whatsappUrl } from "@/components/storefront-shell";
+import { formatLocationShort, useDeliveryLocation } from "@/components/location-picker";
+import { estimateDelivery, ZONE_LABEL } from "@/lib/delivery";
+import { getProductContent } from "@/lib/product-content";
 
 /* ---------------------------------------------------------------
    Product detail page — gallery, buy box, highlights, description,
@@ -96,6 +99,68 @@ export function RelatedRail({ title, items }: { title: string; items: Product[] 
   );
 }
 
+/** Deliver to … / Change, delivery dates and installation (Flipkart-style) */
+function DeliveryBlock({ product, installation }: { product: Product; installation?: string }) {
+  const router = useRouter();
+  const { location } = useDeliveryLocation();
+  const estimate = estimateDelivery(product, location);
+
+  const openLocation = () => {
+    const here = `${window.location.pathname}${window.location.search}`;
+    router.push(`/location?next=${encodeURIComponent(here)}`);
+  };
+
+  return (
+    <div className="pd-delivery" aria-label="Delivery">
+      <div className="pd-del-head">
+        <MapPin size={17} aria-hidden="true" />
+        <div className="pd-del-where">
+          {location ? (
+            <>
+              <span>Deliver to</span>
+              <strong>{formatLocationShort(location)}</strong>
+            </>
+          ) : (
+            <strong>Choose a delivery location</strong>
+          )}
+        </div>
+        <button type="button" className="pd-del-change" onClick={openLocation}>
+          {location ? "Change" : "Select"}
+        </button>
+      </div>
+
+      <ul className="pd-del-rows">
+        <li>
+          <Truck size={17} aria-hidden="true" />
+          {estimate ? (
+            <div>
+              <strong>Delivery {estimate.label}</strong>
+              <span>
+                {estimate.minDays}–{estimate.maxDays} working days to {ZONE_LABEL[estimate.zone]}
+                {product.availability === "Made to order" ? ", built to order" : ""}
+              </span>
+            </div>
+          ) : (
+            <div>
+              <strong>See your delivery date</strong>
+              <span>Choose your location to get an exact delivery estimate.</span>
+            </div>
+          )}
+        </li>
+        {installation && (
+          <li>
+            <Wrench size={17} aria-hidden="true" />
+            <div>
+              <strong>Installation</strong>
+              <span>{installation}</span>
+            </div>
+          </li>
+        )}
+      </ul>
+    </div>
+  );
+}
+
 export function ProductDetailView({ product }: { product: Product }) {
   const { addToCart, user } = useStorefront();
   const router = useRouter();
@@ -107,6 +172,7 @@ export function ProductDetailView({ product }: { product: Product }) {
   };
   const [quantity, setQuantity] = useState(1);
   const reviews = useMemo(() => getProductReviews(product), [product]);
+  const content = useMemo(() => getProductContent(product), [product]);
   const summary = useMemo(() => summarizeReviews(reviews), [reviews]);
 
   useEffect(() => setQuantity(1), [product.id]);
@@ -194,6 +260,8 @@ export function ProductDetailView({ product }: { product: Product }) {
             </div>
           )}
 
+          <DeliveryBlock product={product} installation={content.installation} />
+
           <div className="pd-actions">
             <div className="pd-qty" aria-label="Quantity">
               <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} disabled={quantity <= 1} aria-label="Decrease quantity"><Minus size={16} /></button>
@@ -228,15 +296,48 @@ export function ProductDetailView({ product }: { product: Product }) {
           <h2>Product description</h2>
           <p>{product.description}</p>
         </div>
-        {product.specs.length > 0 && (
-          <div className="pd-info-block">
-            <h2>Specifications</h2>
-            <dl className="pd-specs">
-              {product.specs.map((s) => <div key={s.label}><dt>{s.label}</dt><dd>{s.value}</dd></div>)}
-            </dl>
-          </div>
-        )}
       </section>
+
+      {content.specGroups.length > 0 && (
+        <section className="pd-section pd-spec-section" aria-labelledby="pd-specs-title">
+          <div className="pd-section-head"><h2 id="pd-specs-title">Specifications</h2></div>
+          <div className="pd-spec-groups">
+            {content.specGroups.map((group) => (
+              <div key={group.title} className="pd-spec-group">
+                <h3>{group.title}</h3>
+                <dl>
+                  {group.rows.map(([label, value]) => (
+                    <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+                  ))}
+                </dl>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {(content.inTheBox.length > 0 || content.warranty || content.care.length > 0) && (
+        <section className="pd-section pd-extra" aria-label="In the box, warranty and care">
+          {content.inTheBox.length > 0 && (
+            <div className="pd-extra-card">
+              <h3><Box size={18} aria-hidden="true" /> What&apos;s in the box</h3>
+              <ul>{content.inTheBox.map((x) => <li key={x}>{x}</li>)}</ul>
+            </div>
+          )}
+          {content.warranty && (
+            <div className="pd-extra-card">
+              <h3><CalendarClock size={18} aria-hidden="true" /> Warranty</h3>
+              <p>{content.warranty}</p>
+            </div>
+          )}
+          {content.care.length > 0 && (
+            <div className="pd-extra-card">
+              <h3><Sparkles size={18} aria-hidden="true" /> Care</h3>
+              <ul>{content.care.map((x) => <li key={x}>{x}</li>)}</ul>
+            </div>
+          )}
+        </section>
+      )}
 
       {summary.total > 0 && (
         <section className="pd-section pd-reviews" id="reviews">
