@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
+import { CircleNotch as Loader2 } from "@phosphor-icons/react";
 import { Streamdown } from 'streamdown';
 
 /**
@@ -13,7 +13,7 @@ export default function Home() {
   return (
     <div className="min-h-screen flex flex-col">
       <main>
-        {/* Example: lucide-react for icons */}
+        {/* Example: Phosphor icons */}
         <Loader2 className="animate-spin" />
         Example Page
         {/* Example: Streamdown for markdown rendering */}
