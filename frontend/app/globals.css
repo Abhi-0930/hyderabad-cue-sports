@@ -1271,8 +1271,9 @@
 }
 
 /* =========================================================
-   DELIVERY LOCATION PICKER (components/location-picker.tsx)
-   Phones: bottom sheet with a grab handle. Desktop: centred dialog.
+   DELIVERY LOCATION PAGE (/location, components/location-picker.tsx)
+   Full screen like Swiggy / Flipkart: back bar on top, pincode search,
+   current location, then saved addresses. No site header or footer.
    ========================================================= */
 
 .mobile-address-toggle.is-empty span {
@@ -1288,232 +1289,91 @@
   text-overflow: ellipsis;
 }
 
-.hcs-loc-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  background: rgba(8, 24, 16, 0.6);
-  animation: fadeIn 0.18s ease;
-}
-
-.hcs-loc-sheet {
-  position: relative;
-  width: 100%;
-  max-height: min(88vh, 720px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 10px 20px calc(24px + env(safe-area-inset-bottom, 0px));
-  border-radius: 22px 22px 0 0;
-  background: #ffffff;
-  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.22);
+.hcs-loc-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #f4f7f5;
   font-family: var(--sans);
   color: #112d1f;
-  outline: none;
-  animation: hcsLocSheetUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: hcsLocPageIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@keyframes hcsLocSheetUp {
-  from { transform: translateY(24px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+@keyframes hcsLocPageIn {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: none; }
 }
 
-@keyframes hcsLocDialogIn {
-  from { transform: translateY(8px) scale(0.98); opacity: 0; }
-  to { transform: translateY(0) scale(1); opacity: 1; }
-}
-
-.hcs-loc-grabber {
-  display: block;
-  width: 40px;
-  height: 4px;
-  margin: 0 auto 14px;
-  border-radius: 999px;
-  background: #d6ded8;
-}
-
-.hcs-loc-head {
+.hcs-loc-page-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
+  align-items: center;
+  gap: 6px;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 10px 6px;
+  background: #ffffff;
+  border-bottom: 1px solid #e6ece8;
 }
 
-.hcs-loc-title {
+.hcs-loc-page-back {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #112d1f;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.hcs-loc-page-back:hover {
+  background: #f1f4f2;
+}
+
+.hcs-loc-page-heading {
+  min-width: 0;
+}
+
+.hcs-loc-page-heading h1 {
   margin: 0;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: -0.01em;
   color: #112d1f;
 }
 
-.hcs-loc-sub {
-  margin: 4px 0 0;
-  font-size: 12.5px;
-  line-height: 1.45;
+.hcs-loc-page-heading p {
+  margin: 1px 0 0;
+  overflow: hidden;
+  font-size: 11.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   color: #63776b;
 }
 
-.hcs-loc-close {
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border: 0;
-  border-radius: 50%;
-  background: #f1f4f2;
-  color: #3c5246;
-  cursor: pointer;
-  transition: background 0.15s ease;
+.hcs-loc-page-body {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 14px 16px calc(32px + env(safe-area-inset-bottom, 0px));
 }
 
-.hcs-loc-close:hover {
-  background: #e4eae6;
+.hcs-loc-panel {
+  display: flex;
+  flex-direction: column;
 }
 
-/* Current choice */
-.hcs-loc-current {
+/* Pincode search */
+.hcs-loc-pin-field {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 14px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: #f0f6f2;
-  color: #0d3826;
-}
-
-.hcs-loc-current-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.hcs-loc-current-kicker {
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: #4f6b5a;
-}
-
-.hcs-loc-current-text strong {
-  overflow: hidden;
-  font-size: 13.5px;
-  font-weight: 600;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-/* Use my current location */
-.hcs-loc-gps {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 12px 14px;
-  border: 1px solid #cfe0d5;
-  border-radius: 14px;
-  background: #ffffff;
-  color: #0d3826;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
-}
-
-.hcs-loc-gps:hover:not(:disabled) {
-  border-color: #0d3826;
-  background: #f7faf8;
-  box-shadow: 0 2px 10px rgba(13, 56, 38, 0.08);
-}
-
-.hcs-loc-gps:disabled {
-  cursor: progress;
-}
-
-.hcs-loc-gps-icon {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: #0d3826;
-  color: #ffffff;
-}
-
-.hcs-loc-gps-text {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
-
-.hcs-loc-gps-text strong {
-  font-size: 14.5px;
-  font-weight: 600;
-  color: #0d3826;
-}
-
-.hcs-loc-gps-text span {
-  font-size: 12px;
-  color: #63776b;
-}
-
-.hcs-loc-gps-chev {
-  flex-shrink: 0;
-  color: #8aa093;
-}
-
-.hcs-loc-spin {
-  animation: hcsLocSpin 0.8s linear infinite;
-}
-
-@keyframes hcsLocSpin {
-  to { transform: rotate(360deg); }
-}
-
-/* "or enter a pincode" */
-.hcs-loc-divider {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 18px 0 12px;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #8aa093;
-}
-
-.hcs-loc-divider::before,
-.hcs-loc-divider::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: #e6ece8;
-}
-
-/* Pincode */
-.hcs-loc-pin {
-  display: flex;
-  gap: 8px;
-}
-
-.hcs-loc-pin-field {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  height: 46px;
-  padding: 0 14px;
+  height: 48px;
+  padding: 0 6px 0 14px;
   border: 1px solid #d4ddd6;
   border-radius: 12px;
   background: #ffffff;
@@ -1538,13 +1398,14 @@
   outline: none;
   background: transparent;
   font-family: inherit;
-  font-size: 15px;
-  letter-spacing: 0.08em;
+  font-size: 16px; /* 16px stops iOS zooming in on focus */
+  letter-spacing: 0.04em;
   color: #112d1f;
 }
 
 .hcs-loc-pin-field input::placeholder {
   letter-spacing: 0;
+  font-size: 14.5px;
   color: #9aab9f;
 }
 
@@ -1552,15 +1413,15 @@
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  min-width: 88px;
-  height: 46px;
-  padding: 0 18px;
+  min-width: 72px;
+  height: 36px;
+  padding: 0 14px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 9px;
   background: #0d3826;
   color: #ffffff;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s ease;
@@ -1577,23 +1438,124 @@
 
 .hcs-loc-error {
   margin: 8px 2px 0;
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.4;
   color: #c02626;
 }
 
-/* Saved addresses */
-.hcs-loc-saved {
+/* Use my current location */
+.hcs-loc-gps {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid #e3e9e4;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #0d3826;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.hcs-loc-gps:hover:not(:disabled) {
+  border-color: #0d3826;
+  box-shadow: 0 2px 10px rgba(13, 56, 38, 0.08);
+}
+
+.hcs-loc-gps:disabled {
+  cursor: progress;
+}
+
+.hcs-loc-gps-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #e8f1ec;
+  color: #0d3826;
+}
+
+.hcs-loc-gps-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.hcs-loc-gps-text strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0d3826;
+}
+
+.hcs-loc-gps-text span {
+  font-size: 11.5px;
+  color: #63776b;
+}
+
+.hcs-loc-gps-chev {
+  flex-shrink: 0;
+  color: #8aa093;
+}
+
+.hcs-loc-spin {
+  animation: hcsLocSpin 0.8s linear infinite;
+}
+
+@keyframes hcsLocSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* Sections */
+.hcs-loc-block {
   margin-top: 22px;
-  padding-top: 18px;
-  border-top: 1px solid #eef2ef;
 }
 
 .hcs-loc-section-title {
-  margin: 0 0 10px;
-  font-size: 13px;
+  margin: 0 0 8px 2px;
+  font-size: 11.5px;
   font-weight: 600;
-  color: #112d1f;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6b8274;
+}
+
+.hcs-loc-current {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid #0d3826;
+  border-radius: 12px;
+  background: #f0f6f2;
+  color: #0d3826;
+}
+
+.hcs-loc-current-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.hcs-loc-current-text strong {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.hcs-loc-current-text span {
+  font-size: 12px;
+  color: #4f6b5a;
 }
 
 .hcs-loc-signin {
@@ -1601,10 +1563,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px;
-  border: 1px dashed #c9d6cd;
-  border-radius: 14px;
-  background: #fafcfb;
+  padding: 12px 14px;
+  border: 1px solid #e3e9e4;
+  border-radius: 12px;
+  background: #ffffff;
 }
 
 .hcs-loc-signin > div {
@@ -1628,7 +1590,7 @@
 
 .hcs-loc-signin-btn {
   flex-shrink: 0;
-  padding: 9px 16px;
+  padding: 8px 16px;
   border-radius: 999px;
   background: #c6a15b;
   color: #0f3323;
@@ -1645,8 +1607,9 @@
 .hcs-loc-empty {
   margin: 0;
   padding: 12px 14px;
+  border: 1px solid #e3e9e4;
   border-radius: 12px;
-  background: #f7f9f8;
+  background: #ffffff;
   font-size: 12.5px;
   line-height: 1.5;
   color: #63776b;
@@ -1659,9 +1622,9 @@
 }
 
 .hcs-loc-skeleton span {
-  height: 62px;
-  border-radius: 14px;
-  background: linear-gradient(90deg, #f1f4f2 0%, #e7ece9 50%, #f1f4f2 100%);
+  height: 64px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #e9eeeb 0%, #dfe6e2 50%, #e9eeeb 100%);
   background-size: 200% 100%;
   animation: hcsLocShimmer 1.2s ease-in-out infinite;
 }
@@ -1687,7 +1650,7 @@
   width: 100%;
   padding: 12px 14px;
   border: 1px solid #e3e9e4;
-  border-radius: 14px;
+  border-radius: 12px;
   background: #ffffff;
   color: inherit;
   font-family: inherit;
@@ -1776,177 +1739,28 @@
   background: #0d3826;
 }
 
+/* Desktop: same page, a little roomier */
 @media (min-width: 961px) {
-  .hcs-loc-overlay {
-    align-items: center;
-    padding: 24px;
+  .hcs-loc-page-bar {
+    padding: 14px max(24px, calc((100vw - 640px) / 2)) 14px max(16px, calc((100vw - 640px) / 2 - 8px));
   }
 
-  .hcs-loc-sheet {
-    width: 460px;
-    max-height: min(84vh, 680px);
-    padding: 22px 24px 24px;
-    border-radius: 20px;
-    box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.35);
-    animation: hcsLocDialogIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  .hcs-loc-page-heading h1 {
+    font-size: 19px;
   }
 
-  .hcs-loc-grabber {
-    display: none;
-  }
-}
-
-/* Phones: a compact sheet that takes less of the screen */
-@media (max-width: 960px) {
-  .hcs-loc-sheet {
-    max-height: 78vh;
-    padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px));
-    border-radius: 18px 18px 0 0;
-  }
-
-  .hcs-loc-grabber {
-    width: 36px;
-    margin-bottom: 10px;
-  }
-
-  .hcs-loc-head {
-    margin-bottom: 12px;
-  }
-
-  .hcs-loc-title {
-    font-size: 16px;
-  }
-
-  .hcs-loc-sub {
-    margin-top: 2px;
-    font-size: 11.5px;
-  }
-
-  .hcs-loc-close {
-    width: 30px;
-    height: 30px;
-  }
-
-  .hcs-loc-current {
-    gap: 8px;
-    margin-bottom: 10px;
-    padding: 8px 10px;
-    border-radius: 10px;
-  }
-
-  .hcs-loc-current-kicker {
-    font-size: 10px;
-  }
-
-  .hcs-loc-current-text strong {
+  .hcs-loc-page-heading p {
     font-size: 12.5px;
   }
 
-  .hcs-loc-gps {
-    gap: 10px;
-    padding: 9px 12px;
-    border-radius: 12px;
-  }
-
-  .hcs-loc-gps-icon {
-    width: 32px;
-    height: 32px;
-  }
-
-  .hcs-loc-gps-icon svg {
-    width: 16px;
-    height: 16px;
-  }
-
-  .hcs-loc-gps-text strong {
-    font-size: 13.5px;
-  }
-
-  .hcs-loc-gps-text span {
-    font-size: 11.5px;
-  }
-
-  .hcs-loc-divider {
-    margin: 12px 0 10px;
-    font-size: 10px;
-  }
-
-  .hcs-loc-pin-field,
-  .hcs-loc-pin-btn {
-    height: 40px;
-    border-radius: 10px;
-  }
-
-  .hcs-loc-pin-field input {
-    font-size: 16px; /* 16px stops iOS zooming in on focus */
-  }
-
-  .hcs-loc-pin-btn {
-    min-width: 76px;
-    padding: 0 14px;
-    font-size: 13px;
-  }
-
-  .hcs-loc-error {
-    font-size: 11.5px;
-  }
-
-  .hcs-loc-saved {
-    margin-top: 14px;
-    padding-top: 12px;
-  }
-
-  .hcs-loc-section-title {
-    margin-bottom: 8px;
-    font-size: 12.5px;
-  }
-
-  .hcs-loc-signin {
-    padding: 10px 12px;
-    border-radius: 12px;
-  }
-
-  .hcs-loc-signin strong {
-    font-size: 12.5px;
-  }
-
-  .hcs-loc-signin span {
-    font-size: 11px;
-  }
-
-  .hcs-loc-signin-btn {
-    padding: 7px 14px;
-    font-size: 12px;
-  }
-
-  .hcs-loc-card {
-    gap: 10px;
-    padding: 10px 12px;
-    border-radius: 12px;
-  }
-
-  .hcs-loc-card-icon {
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
-  }
-
-  .hcs-loc-card-top strong {
-    font-size: 13px;
-  }
-
-  .hcs-loc-card-line {
-    font-size: 11.5px;
-  }
-
-  .hcs-loc-skeleton span {
-    height: 54px;
+  .hcs-loc-page-body {
+    max-width: 600px;
+    padding-top: 28px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hcs-loc-overlay,
-  .hcs-loc-sheet,
+  .hcs-loc-page,
   .hcs-loc-spin,
   .hcs-loc-skeleton span {
     animation: none;
