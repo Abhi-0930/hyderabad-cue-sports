@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useMemo } from "react";
-import { Check, ChevronDown, Loader2, Search, X } from "lucide-react";
+import { Check, CaretDown as ChevronDown, CircleNotch as Loader2, MagnifyingGlass as Search, X } from "@phosphor-icons/react";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { allCountries, type Country } from "country-telephone-data";
 import { apiFetch, type AuthUser } from "@/lib/api";
@@ -141,9 +141,8 @@ function PhoneNumberField({
           aria-label={`Select country code (current +${selectedCountry.dialCode})`}
         >
           <span>+{selectedCountry.dialCode}</span>
-          <ChevronDown
+          <ChevronDown weight="bold"
             size={15}
-            strokeWidth={2.2}
             className={dropdownOpen ? "hcs-chevron-open" : ""}
           />
         </button>
