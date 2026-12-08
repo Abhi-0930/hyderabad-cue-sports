@@ -1,4 +1,4 @@
-import { Plus, Download } from "lucide-react";
+import { Plus, DownloadSimple as Download } from "@phosphor-icons/react";
 import { Button, SectionCard } from "@/components/admin/Primitives";
 import { DataTable } from "@/components/admin/DataTable";
 import type { NavKey } from "@/types/admin";
