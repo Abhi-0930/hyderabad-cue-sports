@@ -1,54 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  AlertCircle,
-  AlertTriangle,
-  ArrowLeft,
-  ArrowRight,
-  Barcode,
-  Bold,
-  Box,
-  Check,
-  CheckCircle2,
-  Copy,
-  CreditCard,
-  Eye,
-  FileCheck,
-  FileText,
-  Globe,
-  HelpCircle,
-  ImagePlus,
-  IndianRupee,
-  Info,
-  Italic,
-  Layers,
-  Link2,
-  List,
-  ListOrdered,
-  Maximize2,
-  Monitor,
-  MoreHorizontal,
-  Package,
-  Pencil,
-  Percent,
-  Plus,
-  RotateCcw,
-  Ruler,
-  Save,
-  Search,
-  Shield,
-  ShieldCheck,
-  SlidersHorizontal,
-  Smartphone,
-  Sparkles,
-  Table as TableIcon,
-  Tag,
-  Trash2,
-  Truck,
-  Underline,
-  Upload,
-  Wrench,
-  X,
-} from "lucide-react";
+import { WarningCircle as AlertCircle, Warning as AlertTriangle, ArrowLeft, ArrowRight, Barcode, TextB as Bold, Package as Box, Check, CheckCircle as CheckCircle2, Copy, CreditCard, Eye, FileText as FileCheck, FileText, Globe, Question as HelpCircle, ImageSquare as ImagePlus, CurrencyInr as IndianRupee, Info, TextItalic as Italic, Stack as Layers, LinkSimple as Link2, ListBullets as List, ListNumbers as ListOrdered, ArrowsOut as Maximize2, Monitor, DotsThree as MoreHorizontal, Package, PencilSimple as Pencil, Percent, Plus, ArrowCounterClockwise as RotateCcw, Ruler, FloppyDisk as Save, MagnifyingGlass as Search, Shield, ShieldCheck, SlidersHorizontal, DeviceMobile as Smartphone, Sparkle as Sparkles, Table as TableIcon, Tag, Trash as Trash2, Truck, TextUnderline as Underline, UploadSimple as Upload, Wrench, X } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { categoryOptions } from "@/data/phase2Data";
 import { formatINR } from "@/data/mockData";
@@ -1858,7 +1809,7 @@ function ProductForm({
             aria-label="Back"
             title="Back to products"
           >
-            <ArrowLeft size={24} strokeWidth={2.3} />
+            <ArrowLeft weight="bold" size={24} />
           </button>
           <div>
             <h1>{product ? `Edit: ${product.name}` : "Add Product"}</h1>
@@ -1899,7 +1850,7 @@ function ProductForm({
                 title={meta.title}
               >
                 <span className="step-circle">
-                  {isDone ? <Check size={13} strokeWidth={2.4} /> : String(meta.step).padStart(2, "0")}
+                  {isDone ? <Check weight="bold" size={13} /> : String(meta.step).padStart(2, "0")}
                 </span>
                 <span className="step-label-text">
                   {meta.title.replace(/^\d+\.\s*/, "")}
@@ -3943,7 +3894,7 @@ function ProductForm({
             aria-label="Previous step"
             title={currentStep === 1 ? "Cancel and return to list" : "Previous step"}
           >
-            <ArrowLeft size={22} strokeWidth={2.3} />
+            <ArrowLeft weight="bold" size={22} />
           </button>
 
           <div className="wizard-right-actions">
