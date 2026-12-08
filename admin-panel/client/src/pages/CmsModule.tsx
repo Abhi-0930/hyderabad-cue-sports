@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowLeft, ChevronDown, ChevronRight, Copy, Eye, GripVertical, LayoutTemplate, MoreHorizontal, Pencil, Plus, Save, Settings2, Smartphone, Tablet, Trash2, Monitor, X } from "lucide-react";
+import { ArrowLeft, CaretDown as ChevronDown, CaretRight as ChevronRight, Copy, Eye, DotsSixVertical as GripVertical, Layout as LayoutTemplate, DotsThree as MoreHorizontal, PencilSimple as Pencil, Plus, FloppyDisk as Save, GearSix as Settings2, DeviceMobile as Smartphone, DeviceTablet as Tablet, Trash as Trash2, Monitor, X } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { phase2Products } from "@/data/phase2Data";
 import { cmsBanners as seedBanners, cmsMenuItems as seedMenuItems, cmsPages as seedPages, defaultCmsSections, type CmsBanner, type CmsMenuItem, type CmsPage, type CmsSection, type CmsSectionType } from "@/data/phase4Data";
