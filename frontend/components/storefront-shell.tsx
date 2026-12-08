@@ -3,38 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { createContext, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import {
-  ArrowRight,
-  ArrowUp,
-  Check,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  CircleDot,
-  House,
-  LayoutGrid,
-  Instagram,
-  LogOut,
-  Mail,
-  MapPin,
-  MessageCircle,
-  Menu,
-  Minus,
-  Plus,
-  RectangleHorizontal,
-  Search,
-  ShieldCheck,
-  ShoppingBag,
-  ShoppingCart,
-  Sparkles,
-  Store,
-  Target,
-  Trophy,
-  Truck,
-  UserRound,
-  X,
-  Zap,
-} from "lucide-react";
+import { ArrowRight, ArrowUp, Check, CaretDown as ChevronDown, CaretLeft as ChevronLeft, CaretRight as ChevronRight, RadioButton as CircleDot, House, SquaresFour as LayoutGrid, InstagramLogo as Instagram, SignOut as LogOut, EnvelopeSimple as Mail, MapPin, ChatCircleDots as MessageCircle, List as Menu, Minus, Plus, Rectangle as RectangleHorizontal, MagnifyingGlass as Search, ShieldCheck, ShoppingBagOpen as ShoppingBag, ShoppingCartSimple as ShoppingCart, Sparkle as Sparkles, Storefront as Store, Target, Trophy, Truck, User as UserRound, X, Lightning as Zap, IconContext } from "@phosphor-icons/react";
 import { formatInr, Product, products } from "@/lib/products";
 import { apiFetch, type AuthUser } from "@/lib/api";
 import { buildProductUrl, buildShopUrl, buildLoginUrl } from "@/lib/url";
@@ -231,7 +200,8 @@ export function StorefrontProvider({ children }: { children: React.ReactNode }) 
 
   return (
     <StorefrontContext.Provider value={value}>
-      {children}
+      {/* Phosphor icons site-wide: 24px unless a size is given */}
+      <IconContext.Provider value={{ size: 24 }}>{children}</IconContext.Provider>
     </StorefrontContext.Provider>
   );
 }
@@ -594,10 +564,10 @@ export function SiteHeader() {
 
           <div className="hcs-compact-actions">
             <button type="button" className="hcs-compact-btn" aria-label="Account" onClick={() => handleAccountClick("compact_header")}>
-              <UserRound size={19} strokeWidth={1.8} />
+              <UserRound size={19} />
             </button>
             <button type="button" className="hcs-compact-btn" aria-label={`Cart with ${cartCount} items`} onClick={openCart}>
-              <ShoppingCart size={19} strokeWidth={1.8} />
+              <ShoppingCart size={19} />
               {cartCount > 0 && <span className="hcs-compact-badge">{cartCount > 99 ? "99+" : cartCount}</span>}
             </button>
           </div>
@@ -635,7 +605,7 @@ export function SiteHeader() {
                     aria-label="Account"
                     onClick={() => handleAccountClick("mobile_header")}
                   >
-                    <UserRound size={19} color="#ffffff" strokeWidth={1.8} />
+                    <UserRound size={19} color="#ffffff" />
                   </button>
 
                   <button
@@ -644,7 +614,7 @@ export function SiteHeader() {
                     aria-label={`Cart with ${cartCount} items`}
                     onClick={openCart}
                   >
-                    <ShoppingCart size={19} color="#ffffff" strokeWidth={1.8} />
+                    <ShoppingCart size={19} color="#ffffff" />
                     {cartCount > 0 && (
                       <span className="mobile-hero-badge">{cartCount > 99 ? "99+" : cartCount}</span>
                     )}
@@ -671,7 +641,7 @@ export function SiteHeader() {
                     aria-label={`Delivery location: ${formatLocationShort(deliveryLocation)}. Change`}
                   >
                     <span>{formatLocationShort(deliveryLocation)}</span>
-                    <ChevronDown size={14} strokeWidth={2.5} />
+                    <ChevronDown weight="bold" size={14} />
                   </button>
                 </div>
 
@@ -936,11 +906,11 @@ function MobileBottomNav({ cartCount, onCart, onAccount, accountActive }: {
         {content("Categories", <LayoutGrid size={22} strokeWidth={stroke("categories")} />)}
       </Link>
       <Link href="/shop" className={`mbn-item mbn-center ${current === "shop" ? "is-active" : ""}`} aria-current={current === "shop" ? "page" : undefined}>
-        <span className="mbn-center-circle"><Store size={24} strokeWidth={2} /></span>
+        <span className="mbn-center-circle"><Store size={24} /></span>
         <span className="mbn-label">Shop</span>
       </Link>
       <button type="button" className="mbn-item" onClick={onCart} aria-label={`Cart with ${cartCount} ${cartCount === 1 ? "item" : "items"}`}>
-        {content("Cart", <ShoppingCart size={22} strokeWidth={1.8} />, cartCount > 0 && <span className="mbn-badge">{cartCount > 99 ? "99+" : cartCount}</span>)}
+        {content("Cart", <ShoppingCart size={22} />, cartCount > 0 && <span className="mbn-badge">{cartCount > 99 ? "99+" : cartCount}</span>)}
       </button>
       <button type="button" className={`mbn-item ${current === "account" ? "is-active" : ""}`} onClick={onAccount}>
         {content("Account", <UserRound size={22} strokeWidth={stroke("account")} />)}
@@ -1005,7 +975,7 @@ export function FloatingCartBar() {
         <span>{formatInr(shownSubtotal)}</span>
       </span>
       <span className="fcb-cta" aria-hidden="true">
-        <ArrowRight size={18} strokeWidth={2.4} />
+        <ArrowRight weight="bold" size={18} />
       </span>
     </button>
   );
@@ -1094,7 +1064,7 @@ export function BackToTop() {
       aria-hidden={!visible}
       tabIndex={visible ? 0 : -1}
     >
-      <ArrowUp size={15} strokeWidth={2.4} aria-hidden="true" />
+      <ArrowUp weight="bold" size={15} aria-hidden="true" />
       Back to top
     </button>
   );
@@ -1355,7 +1325,7 @@ export function CompactAddButton({ product }: { product: Product }) {
         }}
         aria-label={`Add ${product.name} to bag`}
       >
-        <Plus size={14} strokeWidth={2.4} />
+        <Plus weight="bold" size={14} />
         ADD
       </button>
     );
@@ -1368,7 +1338,7 @@ export function CompactAddButton({ product }: { product: Product }) {
         onClick={() => (quantity === 1 ? removeFromCart(product.id) : updateQuantity(product.id, -1))}
         aria-label={quantity === 1 ? `Remove ${product.name} from bag` : "Decrease quantity"}
       >
-        <Minus size={14} strokeWidth={2.4} />
+        <Minus weight="bold" size={14} />
       </button>
       <span className="compact-stepper-qty" aria-live="polite">
         <span key={quantity} className={`qty-roll-${direction}`}>{quantity}</span>
@@ -1381,7 +1351,7 @@ export function CompactAddButton({ product }: { product: Product }) {
         }}
         aria-label="Increase quantity"
       >
-        <Plus size={14} strokeWidth={2.4} />
+        <Plus weight="bold" size={14} />
       </button>
     </div>
   );
