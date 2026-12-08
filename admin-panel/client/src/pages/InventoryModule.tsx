@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowDownRight, ArrowUpRight, Boxes, ClipboardList, History, PackagePlus, Plus, Search, Settings2, SlidersHorizontal, X } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Stack as Boxes, ClipboardText as ClipboardList, ClockCounterClockwise as History, Package as PackagePlus, Plus, MagnifyingGlass as Search, GearSix as Settings2, SlidersHorizontal, X } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { formatINR } from "@/data/mockData";
 import { inventory as seedInventory, phase2Products, stockMovements as seedMovements } from "@/data/phase2Data";
