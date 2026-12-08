@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Mail, Lock, Eye, EyeOff, Loader2, AlertCircle } from "lucide-react";
+import { EnvelopeSimple as Mail, Lock, Eye, EyeSlash as EyeOff, CircleNotch as Loader2, WarningCircle as AlertCircle } from "@phosphor-icons/react";
 import { API_BASE } from "@/lib/api";
 
 export type AdminUser = {
