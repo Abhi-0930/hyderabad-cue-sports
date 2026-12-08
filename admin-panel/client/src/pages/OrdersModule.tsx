@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Download, FileText, IndianRupee, MoreHorizontal, PackageCheck, Search, Truck, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CaretDown as ChevronDown, CaretLeft as ChevronLeft, CaretRight as ChevronRight, DownloadSimple as Download, FileText, CurrencyInr as IndianRupee, DotsThree as MoreHorizontal, Package as PackageCheck, MagnifyingGlass as Search, Truck, X } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { phase3Orders, returnRequests as seedReturns } from "@/data/phase3Data";
 import { formatINR } from "@/data/mockData";
