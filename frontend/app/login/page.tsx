@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
+import { CaretLeft as ChevronLeft } from "@phosphor-icons/react";
 import { AuthCard } from "@/components/auth-modal";
 import { useStorefront } from "@/components/storefront-shell";
 import { safeNextPath } from "@/lib/url";
@@ -45,7 +45,7 @@ export default function LoginPage() {
           onClick={handleBack}
           aria-label="Go back"
         >
-          <ChevronLeft size={26} strokeWidth={2.4} />
+          <ChevronLeft weight="bold" size={26} />
         </button>
       </div>
 
