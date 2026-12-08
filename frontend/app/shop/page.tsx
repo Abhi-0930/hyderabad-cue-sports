@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { ShopPage } from "@/components/pages";
-import { Loader2 } from "lucide-react";
+import { CircleNotch as Loader2 } from "@phosphor-icons/react/dist/ssr";
 
 export const dynamic = "force-dynamic";
 
