@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { MoreHorizontal, ChevronLeft, ChevronRight } from "lucide-react";
+import { DotsThree as MoreHorizontal, CaretLeft as ChevronLeft, CaretRight as ChevronRight } from "@phosphor-icons/react";
 import { Button, EmptyState, SearchField, SelectField, SortIcon, StatusBadge, TableToolbar } from "@/components/admin/Primitives";
 import type { Customer, Order, Product } from "@/types/admin";
 import { customers, formatINR, orders, products } from "@/data/mockData";
