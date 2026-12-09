@@ -9,6 +9,7 @@ import { apiFetch, type AuthUser } from "@/lib/api";
 import { buildProductUrl, buildShopUrl, buildLoginUrl } from "@/lib/url";
 import { toast } from "sonner";
 import { SearchBox } from "@/components/search-suggest";
+import { CountUp, useCountUp } from "@/components/count-up";
 import { formatLocationShort, useDeliveryLocation } from "@/components/location-picker";
 
 /** Full-screen pages that hide the site header, footer and floating bars */
@@ -928,7 +929,7 @@ export function CartDrawer() {
     router.push(user ? "/checkout" : buildLoginUrl({ ref: "hcs_cart_checkout", next: "/checkout" }));
   };
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  return cartOpen ? <div className="cart-overlay" onClick={closeCart}><aside className="cart-drawer" onClick={(event) => event.stopPropagation()}><div className="cart-drawer-header"><div><span className="eyebrow">Your selection</span><h2>Shopping bag <span>{cart.length}</span></h2></div><button className="icon-button" onClick={closeCart} aria-label="Close shopping bag"><X size={21} /></button></div>{cart.length === 0 ? <div className="cart-empty"><div className="empty-mark"><ShoppingBag size={22} /></div><h3>Your bag is waiting</h3><p>Explore the collection and add something made for the room.</p><Link href="/shop" className="button button-dark" onClick={closeCart}>Shop tables <ArrowRight size={16} /></Link></div> : <><div className="cart-items">{cart.map((item) => <div className="cart-item" key={item.id}><img src={item.image} alt="" /><div className="cart-item-info"><div className="cart-item-row"><div><span className="product-kicker">{item.size} · {item.category}</span><h4>{item.name}</h4></div><button className="remove-button" onClick={() => removeFromCart(item.id)} aria-label={`Remove ${item.name}`}><X size={15} /></button></div><div className="cart-item-bottom"><div className="quantity-control"><button onClick={() => updateQuantity(item.id, -1)} aria-label="Decrease quantity"><Minus size={13} /></button><span>{item.quantity}</span><button onClick={() => updateQuantity(item.id, 1)} aria-label="Increase quantity"><Plus size={13} /></button></div><strong>{formatInr(item.price * item.quantity)}</strong></div></div></div>)}</div><div className="cart-summary"><div className="cart-summary-line"><span>Subtotal</span><strong>{formatInr(subtotal)}</strong></div><p>Prices include taxes. Delivery and installation charges are confirmed with your order.</p><button className="button button-dark button-full" onClick={goToCheckout}>Continue to checkout <ArrowRight size={16} /></button></div></>}</aside></div> : null;
+  return cartOpen ? <div className="cart-overlay" onClick={closeCart}><aside className="cart-drawer" onClick={(event) => event.stopPropagation()}><div className="cart-drawer-header"><div><span className="eyebrow">Your selection</span><h2>Shopping bag <span>{cart.length}</span></h2></div><button className="icon-button" onClick={closeCart} aria-label="Close shopping bag"><X size={21} /></button></div>{cart.length === 0 ? <div className="cart-empty"><div className="empty-mark"><ShoppingBag size={22} /></div><h3>Your bag is waiting</h3><p>Explore the collection and add something made for the room.</p><Link href="/shop" className="button button-dark" onClick={closeCart}>Shop tables <ArrowRight size={16} /></Link></div> : <><div className="cart-items">{cart.map((item) => <div className="cart-item" key={item.id}><img src={item.image} alt="" /><div className="cart-item-info"><div className="cart-item-row"><div><span className="product-kicker">{item.size} · {item.category}</span><h4>{item.name}</h4></div><button className="remove-button" onClick={() => removeFromCart(item.id)} aria-label={`Remove ${item.name}`}><X size={15} /></button></div><div className="cart-item-bottom"><div className="quantity-control"><button onClick={() => updateQuantity(item.id, -1)} aria-label="Decrease quantity"><Minus size={13} /></button><span>{item.quantity}</span><button onClick={() => updateQuantity(item.id, 1)} aria-label="Increase quantity"><Plus size={13} /></button></div><strong><CountUp value={item.price * item.quantity} /></strong></div></div></div>)}</div><div className="cart-summary"><div className="cart-summary-line"><span>Subtotal</span><strong><CountUp value={subtotal} /></strong></div><p>Prices include taxes. Delivery and installation charges are confirmed with your order.</p><button className="button button-dark button-full" onClick={goToCheckout}>Continue to checkout <ArrowRight size={16} /></button></div></>}</aside></div> : null;
 }
 
 export function ToastNotice() {
@@ -1270,33 +1271,6 @@ function flyToCart(source: HTMLImageElement | null | undefined) {
 }
 
 /** Eases a number from its previous value to the new one (for the cart total). */
-function useCountUp(value: number, duration = 450) {
-  const [display, setDisplay] = useState(value);
-  const shownRef = useRef(value);
-  useEffect(() => {
-    const from = shownRef.current;
-    if (from === value) return;
-    if (prefersReducedMotion()) {
-      shownRef.current = value;
-      setDisplay(value);
-      return;
-    }
-    let raf = 0;
-    const start = performance.now();
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
-      const next = Math.round(from + (value - from) * eased);
-      shownRef.current = next;
-      setDisplay(next);
-      if (t < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [value, duration]);
-  return display;
-}
-
 /** Small "ADD" button (Zepto/Blinkit style). Once the item is in the bag it
  *  becomes a − qty + stepper; going below 1 removes it from the bag.
  *  ADD and + send the product photo flying into the cart bar. */
