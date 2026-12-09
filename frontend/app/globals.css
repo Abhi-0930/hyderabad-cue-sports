@@ -8804,35 +8804,6 @@ total + next action pinned to the bottom on phones.
   color: #174b35;
 }
 
-.ck-pay-info {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  color: #174b35;
-}
-
-.ck-pay-info svg {
-  flex-shrink: 0;
-}
-
-.ck-pay-info div {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.ck-pay-info strong {
-  font-size: 14.5px;
-  font-weight: 600;
-  color: #142a1f;
-}
-
-.ck-pay-info span {
-  font-size: 13px;
-  line-height: 1.5;
-  color: #5f6d65;
-}
-
 @media (max-width: 960px) {
   .ck-deliver-add:not(#_) {
     flex-wrap: wrap;
