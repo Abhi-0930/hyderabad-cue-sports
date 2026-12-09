@@ -8856,11 +8856,12 @@ total + next action pinned to the bottom on phones.
 
 .ck-btn-accent:not(#_) {
   background: #c6a15b;
-  color: #0f3323;
+  color: #ffffff;
 }
 
+/* Slightly deeper gold on hover so the white text stays readable */
 .ck-btn-accent:not(#_):hover {
-  background: #d2b06d;
+  background: #b8924c;
 }
 
 .ck-btn-block:not(#_) {
