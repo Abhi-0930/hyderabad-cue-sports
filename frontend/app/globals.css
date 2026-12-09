@@ -9145,35 +9145,9 @@ total + next action pinned to the bottom on phones.
   text-align: center;
 }
 
-.ck-trust {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 14px 16px;
-  border: 1px solid #e2e9e4;
-  border-radius: 14px;
-  background: #ffffff;
-  list-style: none;
-}
 
-.ck-trust li {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: #3c4a42;
-}
 
-.ck-trust svg {
-  flex-shrink: 0;
-  color: #174b35;
-}
 
-.ck-trust a {
-  color: #174b35;
-  font-weight: 600;
-}
 
 /* ---- Related,
 empty,
