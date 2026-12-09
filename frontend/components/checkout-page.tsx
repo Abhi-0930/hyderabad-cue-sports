@@ -319,7 +319,7 @@ function CountUp({ value }: { value: number }) {
   return <span className="ck-count">{formatInr(shown)}</span>;
 }
 
-/* ---------------- Secure checkout header ---------------- */
+/* ---------------- Checkout header ---------------- */
 
 function CheckoutHeader() {
   const router = useRouter();
@@ -332,7 +332,6 @@ function CheckoutHeader() {
         <Link href="/" className="ck-logo" aria-label="Hyderabad Cue Sports home">
           <img src="/images/hcs-logo-white.png" alt="Hyderabad Cue Sports" width={120} height={35} />
         </Link>
-        <span className="ck-secure"><Lock size={15} /> Secure checkout</span>
       </div>
     </header>
   );
