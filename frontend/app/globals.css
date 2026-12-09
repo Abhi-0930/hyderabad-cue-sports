@@ -8816,6 +8816,11 @@ total + next action pinned to the bottom on phones.
   }
 }
 
+/* Animated prices keep a steady width while they count */
+.ck-count {
+  font-variant-numeric: tabular-nums;
+}
+
 /* ---- Buttons ---- */
 .ck-btn:not(#_) {
   display: inline-flex;
