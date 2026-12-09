@@ -6,14 +6,11 @@ import { useEffect, useMemo, useState } from "react";
 import {
   CaretLeft,
   CaretRight,
-  ChatCircleDots,
   CircleNotch,
   Lock,
   MapPin,
   Minus,
   Plus,
-  SealCheck,
-  ShieldCheck,
   ShoppingCartSimple,
   Trash,
   Truck,
@@ -24,7 +21,7 @@ import { apiFetch } from "@/lib/api";
 import { buildLoginUrl, buildProductUrl } from "@/lib/url";
 import { estimateDelivery, estimateOrderDelivery } from "@/lib/delivery";
 import { fromAccount, fullLine, labelText, loadLocalAddresses, type AccountAddress, type SavedAddress } from "@/lib/addresses";
-import { useStorefront, whatsappUrl } from "@/components/storefront-shell";
+import { useStorefront } from "@/components/storefront-shell";
 import { useDeliveryLocation } from "@/components/location-picker";
 import { RelatedRail } from "@/components/product-detail";
 
@@ -258,11 +255,6 @@ export function CheckoutPage() {
             {savings > 0 && <p className="ck-save">You save {formatInr(savings)} on this order</p>}
           </div>
 
-          <ul className="ck-trust">
-            <li><ShieldCheck size={18} /><span>Safe and secure payments</span></li>
-            <li><SealCheck size={18} /><span>Genuine products from Hyderabad Cue Sports</span></li>
-            <li><ChatCircleDots size={18} /><span>Questions? <a href={whatsappUrl("Hi, I have a question about my order")} target="_blank" rel="noopener noreferrer">Chat with us on WhatsApp</a></span></li>
-          </ul>
         </aside>
       </div>
 
