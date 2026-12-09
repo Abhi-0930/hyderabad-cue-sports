@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   CaretLeft,
   CaretRight,
@@ -23,6 +23,7 @@ import { estimateDelivery, estimateOrderDelivery } from "@/lib/delivery";
 import { fromAccount, fullLine, labelText, loadLocalAddresses, type AccountAddress, type SavedAddress } from "@/lib/addresses";
 import { useStorefront } from "@/components/storefront-shell";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { CountUp } from "@/components/count-up";
 import { useDeliveryLocation } from "@/components/location-picker";
 import { RelatedRail } from "@/components/product-detail";
 
@@ -291,50 +292,6 @@ export function CheckoutPage() {
       </div>
     </div>
   );
-}
-
-/* ---------------- Price counter ----------------
-   Counts from the old amount to the new one when the quantity changes
-   (about half a second, easing out). Skipped for reduced motion. */
-
-function CountUp({ value }: { value: number }) {
-  const [shown, setShown] = useState(value);
-  const fromRef = useRef(value);
-  const frameRef = useRef<number | undefined>(undefined);
-
-  useEffect(() => {
-    const from = fromRef.current;
-    if (from === value) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      fromRef.current = value;
-      setShown(value);
-      return;
-    }
-    const duration = 550;
-    const start = performance.now();
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
-      const current = Math.round(from + (value - from) * eased);
-      fromRef.current = current;
-      setShown(current);
-      if (t < 1) frameRef.current = requestAnimationFrame(tick);
-    };
-    cancelAnimationFrame(frameRef.current ?? 0);
-    frameRef.current = requestAnimationFrame(tick);
-    // Browsers pause animation frames in background tabs: always land on the real amount
-    const settle = window.setTimeout(() => {
-      cancelAnimationFrame(frameRef.current ?? 0);
-      fromRef.current = value;
-      setShown(value);
-    }, duration + 80);
-    return () => {
-      cancelAnimationFrame(frameRef.current ?? 0);
-      window.clearTimeout(settle);
-    };
-  }, [value]);
-
-  return <span className="ck-count">{formatInr(shown)}</span>;
 }
 
 /* ---------------- Checkout header ---------------- */
