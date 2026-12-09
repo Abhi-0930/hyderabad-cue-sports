@@ -31,7 +31,7 @@ import { RelatedRail } from "@/components/product-detail";
 /* ---------------------------------------------------------------
    Checkout — one page, like Amazon's and Flipkart's current checkout:
    Delivering to (the location chosen in the navbar / on the product
-   page, with Change), Pay securely, and the items with delivery dates.
+   page, with Change) and the items with delivery dates.
    One "Pay ₹…" button; the payment provider's own screen is where the
    customer picks UPI, card, net banking or a wallet.
    A new address is added on /address/new (map pin → details → contact).
@@ -189,20 +189,6 @@ export function CheckoutPage() {
                 </span>
               </button>
             )}
-          </section>
-
-          {/* Payment */}
-          <section className="ck-card ck-pay-card" aria-labelledby="ck-pay-title">
-            <header className="ck-card-head">
-              <h2 id="ck-pay-title">Payment</h2>
-            </header>
-            <div className="ck-pay-info">
-              <ShieldCheck size={26} weight="duotone" />
-              <div>
-                <strong>Pay securely online</strong>
-                <span>UPI, credit and debit cards, net banking and wallets. You&apos;ll choose on our payment partner&apos;s secure page.</span>
-              </div>
-            </div>
           </section>
 
           {/* Items and delivery */}
