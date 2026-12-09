@@ -8801,7 +8801,7 @@ total + next action pinned to the bottom on phones.
 }
 
 /* Animated prices keep a steady width while they count */
-.ck-count {
+.count-up {
   font-variant-numeric: tabular-nums;
 }
 
