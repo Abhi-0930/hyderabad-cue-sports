@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   CaretLeft,
   CaretRight,
@@ -135,7 +135,6 @@ export function CheckoutPage() {
     );
   }
 
-  const payLabel = `Pay ${formatInr(total)}`;
 
   return (
     <div className="ck-page">
@@ -241,18 +240,18 @@ export function CheckoutPage() {
         <aside className="ck-side" aria-label="Order summary">
           <div className="ck-summary" id="ck-summary">
             <button type="button" className="ck-btn ck-btn-accent ck-btn-block ck-summary-cta" onClick={payNow} disabled={paying}>
-              {paying ? <CircleNotch size={18} className="ck-spin" /> : <Lock size={16} weight="bold" />} {payLabel}
+              {paying ? <CircleNotch size={18} className="ck-spin" /> : <Lock size={16} weight="bold" />} Pay <CountUp value={total} />
             </button>
             <p className="ck-terms">By paying you agree to Hyderabad Cue Sports&apos; terms and privacy policy.</p>
 
             <h2>Order summary</h2>
             <dl className="ck-prices">
-              <div><dt>Items ({count})</dt><dd>{formatInr(mrp)}</dd></div>
-              {savings > 0 && <div><dt>Discount</dt><dd className="ck-green">− {formatInr(savings)}</dd></div>}
+              <div><dt>Items ({count})</dt><dd><CountUp value={mrp} /></dd></div>
+              {savings > 0 && <div><dt>Discount</dt><dd className="ck-green">− <CountUp value={savings} /></dd></div>}
               <div><dt>Delivery{hasTable ? " & installation" : ""}</dt><dd className="ck-muted">Confirmed with order</dd></div>
-              <div className="ck-total"><dt>Order total</dt><dd>{formatInr(total)}</dd></div>
+              <div className="ck-total"><dt>Order total</dt><dd><CountUp value={total} /></dd></div>
             </dl>
-            {savings > 0 && <p className="ck-save">You save {formatInr(savings)} on this order</p>}
+            {savings > 0 && <p className="ck-save">You save <CountUp value={savings} /> on this order</p>}
           </div>
 
         </aside>
@@ -265,7 +264,7 @@ export function CheckoutPage() {
       {/* Phones: total + Pay pinned to the bottom */}
       <div className="ck-mobile-bar">
         <div>
-          <strong>{formatInr(total)}</strong>
+          <strong><CountUp value={total} /></strong>
           <a href="#ck-summary">View price details</a>
         </div>
         <button type="button" className="ck-btn ck-btn-accent" onClick={payNow} disabled={paying}>
@@ -274,6 +273,50 @@ export function CheckoutPage() {
       </div>
     </div>
   );
+}
+
+/* ---------------- Price counter ----------------
+   Counts from the old amount to the new one when the quantity changes
+   (about half a second, easing out). Skipped for reduced motion. */
+
+function CountUp({ value }: { value: number }) {
+  const [shown, setShown] = useState(value);
+  const fromRef = useRef(value);
+  const frameRef = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    const from = fromRef.current;
+    if (from === value) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      fromRef.current = value;
+      setShown(value);
+      return;
+    }
+    const duration = 550;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const current = Math.round(from + (value - from) * eased);
+      fromRef.current = current;
+      setShown(current);
+      if (t < 1) frameRef.current = requestAnimationFrame(tick);
+    };
+    cancelAnimationFrame(frameRef.current ?? 0);
+    frameRef.current = requestAnimationFrame(tick);
+    // Browsers pause animation frames in background tabs: always land on the real amount
+    const settle = window.setTimeout(() => {
+      cancelAnimationFrame(frameRef.current ?? 0);
+      fromRef.current = value;
+      setShown(value);
+    }, duration + 80);
+    return () => {
+      cancelAnimationFrame(frameRef.current ?? 0);
+      window.clearTimeout(settle);
+    };
+  }, [value]);
+
+  return <span className="ck-count">{formatInr(shown)}</span>;
 }
 
 /* ---------------- Secure checkout header ---------------- */
