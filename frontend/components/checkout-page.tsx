@@ -22,6 +22,7 @@ import { buildLoginUrl, buildProductUrl } from "@/lib/url";
 import { estimateDelivery, estimateOrderDelivery } from "@/lib/delivery";
 import { fromAccount, fullLine, labelText, loadLocalAddresses, type AccountAddress, type SavedAddress } from "@/lib/addresses";
 import { useStorefront } from "@/components/storefront-shell";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { useDeliveryLocation } from "@/components/location-picker";
 import { RelatedRail } from "@/components/product-detail";
 
@@ -48,6 +49,8 @@ export function CheckoutPage() {
   const [addresses, setAddresses] = useState<SavedAddress[]>([]);
   const [addressesReady, setAddressesReady] = useState(false);
   const [paying, setPaying] = useState(false);
+  // Item waiting for the "Remove item?" confirmation
+  const [removing, setRemoving] = useState<{ id: string; name: string; image: string } | null>(null);
 
   // Saved addresses: this browser's (with the map pin) first, then the account's
   useEffect(() => {
@@ -226,7 +229,7 @@ export function CheckoutPage() {
                           <span>{item.quantity}</span>
                           <button type="button" onClick={() => updateQuantity(item.id, 1)} aria-label="Increase quantity"><Plus size={14} /></button>
                         </div>
-                        <button type="button" className="ck-remove" onClick={() => removeFromCart(item.id)}><Trash size={15} /> Remove</button>
+                        <button type="button" className="ck-remove" onClick={() => setRemoving({ id: item.id, name: item.name, image: item.image })}><Trash size={15} /> Remove</button>
                       </div>
                     </div>
                   </li>
@@ -260,6 +263,21 @@ export function CheckoutPage() {
       {related.length > 0 && (
         <div className="ck-related"><RelatedRail title="Add to your order" items={related} /></div>
       )}
+
+      <ConfirmDialog
+        open={!!removing}
+        title="Remove item?"
+        message={<>Are you sure you want to remove <strong>{removing?.name}</strong> from your order?</>}
+        image={removing?.image}
+        confirmLabel="Remove"
+        onCancel={() => setRemoving(null)}
+        onConfirm={() => {
+          if (!removing) return;
+          removeFromCart(removing.id);
+          showNotice(`Removed ${removing.name}`, "success");
+          setRemoving(null);
+        }}
+      />
 
       {/* Phones: total + Pay pinned to the bottom */}
       <div className="ck-mobile-bar">
