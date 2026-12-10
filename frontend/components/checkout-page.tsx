@@ -21,7 +21,7 @@ import { apiFetch } from "@/lib/api";
 import { buildLoginUrl, buildProductUrl } from "@/lib/url";
 import { estimateDelivery, estimateOrderDelivery } from "@/lib/delivery";
 import { fromAccount, fullLine, labelText, loadLocalAddresses, type AccountAddress, type SavedAddress } from "@/lib/addresses";
-import { useStorefront } from "@/components/storefront-shell";
+import { isSelected, useStorefront } from "@/components/storefront-shell";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { CountUp } from "@/components/count-up";
 import { useDeliveryLocation } from "@/components/location-picker";
@@ -38,7 +38,9 @@ import { RelatedRail } from "@/components/product-detail";
    --------------------------------------------------------------- */
 
 export function CheckoutPage() {
-  const { cart, storageReady, authReady, user, updateQuantity, removeFromCart, showNotice } = useStorefront();
+  const { cart, storageReady, authReady, user, updateQuantity, removeFromCart, showNotice, openCart } = useStorefront();
+  // Only the items ticked in the bag are checked out
+  const items = useMemo(() => cart.filter(isSelected), [cart]);
   const { location } = useDeliveryLocation();
   const router = useRouter();
 
@@ -86,12 +88,12 @@ export function CheckoutPage() {
   const addAddress = () => router.push(`/address/new?next=${encodeURIComponent("/checkout")}`);
 
   /* ---------- money and delivery ---------- */
-  const count = cart.reduce((n, i) => n + i.quantity, 0);
-  const mrp = cart.reduce((n, i) => n + (i.compareAt && i.compareAt > i.price ? i.compareAt : i.price) * i.quantity, 0);
-  const total = cart.reduce((n, i) => n + i.price * i.quantity, 0);
+  const count = items.reduce((n, i) => n + i.quantity, 0);
+  const mrp = items.reduce((n, i) => n + (i.compareAt && i.compareAt > i.price ? i.compareAt : i.price) * i.quantity, 0);
+  const total = items.reduce((n, i) => n + i.price * i.quantity, 0);
   const savings = mrp - total;
-  const hasTable = cart.some((i) => i.type === "table");
-  const orderEta = estimateOrderDelivery(cart, location);
+  const hasTable = items.some((i) => i.type === "table");
+  const orderEta = estimateOrderDelivery(items, location);
 
   const related = useMemo(() => {
     const inCart = new Set(cart.map((i) => i.id));
@@ -119,6 +121,20 @@ export function CheckoutPage() {
           <span />
           <span />
           <span />
+        </div>
+      </div>
+    );
+  }
+
+  if (cart.length > 0 && items.length === 0) {
+    return (
+      <div className="ck-page">
+        <CheckoutHeader />
+        <div className="ck-empty">
+          <span className="ck-empty-icon"><ShoppingCartSimple size={32} /></span>
+          <h1>No items selected</h1>
+          <p>Tick the items you want to buy in your bag, then come back to check out.</p>
+          <button type="button" className="ck-btn ck-btn-primary" onClick={openCart}>Open your bag</button>
         </div>
       </div>
     );
@@ -206,7 +222,7 @@ export function CheckoutPage() {
               </div>
             )}
             <ul className="ck-items">
-              {cart.map((item) => {
+              {items.map((item) => {
                 const eta = estimateDelivery(item, location);
                 const off = item.compareAt && item.compareAt > item.price ? Math.round(((item.compareAt - item.price) / item.compareAt) * 100) : 0;
                 return (
