@@ -5705,12 +5705,28 @@ body {
   height: 48px;
   padding: 0 22px 0 24px;
   border-radius: 12px;
-  background: #c6a15b;
+  /* White on the deep-green banner: highest contrast, gold kept for the arrow */
+  background: #ffffff;
   color: #0f3323;
   font-size: 14.5px;
   font-weight: 600;
   text-decoration: none;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+  transition: background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.statement-banner-cta svg {
+  color: #b08a45;
+  transition: transform 0.18s ease;
+}
+
+.statement-banner-cta:hover {
+  background: #f6efe0;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+}
+
+.statement-banner-cta:hover svg {
+  transform: translateX(3px);
 }
 
 @media (max-width: 960px) {
@@ -10061,6 +10077,106 @@ loading ---- */
   .cd-overlay,
   .cd-card {
     animation: none;
+  }
+}
+
+/* =========================================================
+   CART SELECTION — custom checkboxes, Select all, unticked items
+   (CartDrawer in storefront-shell.tsx)
+   ========================================================= */
+
+.hcs-check {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.hcs-check input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hcs-check-box {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid #b7c4bb;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #ffffff;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.hcs-check:hover .hcs-check-box {
+  border-color: #174b35;
+}
+
+.hcs-check.is-checked .hcs-check-box,
+.hcs-check.is-mixed .hcs-check-box {
+  border-color: #174b35;
+  background: #174b35;
+}
+
+.hcs-check:active .hcs-check-box {
+  transform: scale(0.92);
+}
+
+.hcs-check input:focus-visible + .hcs-check-box {
+  outline: 2px solid #c6a15b;
+  outline-offset: 2px;
+}
+
+.hcs-check-label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #142a1f;
+}
+
+.cart-select-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 30px;
+  border-bottom: 1px solid var(--line);
+  background: #f7faf8;
+}
+
+.cart-select-count {
+  font-size: 12px;
+  color: #6b7770;
+}
+
+.cart-item > .hcs-check {
+  align-self: center;
+}
+
+.cart-item {
+  transition: opacity 0.18s ease;
+}
+
+.cart-item.is-unselected > img,
+.cart-item.is-unselected .cart-item-info {
+  opacity: 0.5;
+}
+
+.cart-summary .button:disabled {
+  background: #a9b8ae;
+  cursor: not-allowed;
+}
+
+@media (max-width: 960px) {
+  .cart-select-bar {
+    padding: 12px 18px;
   }
 }
 
