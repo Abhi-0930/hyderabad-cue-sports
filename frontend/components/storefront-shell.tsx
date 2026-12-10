@@ -15,7 +15,10 @@ import { formatLocationShort, useDeliveryLocation } from "@/components/location-
 /** Full-screen pages that hide the site header, footer and floating bars */
 const FULL_SCREEN_ROUTES = ["/login", "/location", "/checkout", "/address/new"];
 
-type CartItem = Product & { quantity: number };
+type CartItem = Product & { quantity: number; /** Ticked for checkout (missing = ticked) */ selected?: boolean };
+
+/** Items ticked in the bag are the ones that go to checkout */
+export const isSelected = (item: { selected?: boolean }) => item.selected !== false;
 type StorefrontContextValue = {
   cart: CartItem[];
   /** True once the saved cart has been read from this browser */
@@ -29,6 +32,10 @@ type StorefrontContextValue = {
   addToCart: (product: Product, quantity?: number, openSidebar?: boolean, notify?: boolean) => void;
   updateQuantity: (id: string, delta: number) => void;
   removeFromCart: (id: string) => void;
+  /** Tick or untick one item in the bag */
+  toggleSelected: (id: string) => void;
+  /** Tick or untick every item in the bag */
+  setAllSelected: (selected: boolean) => void;
   openCart: () => void;
   closeCart: () => void;
   setUser: (user: AuthUser | null) => void;
@@ -166,8 +173,9 @@ export function StorefrontProvider({ children }: { children: React.ReactNode }) 
     addToCart: (product, quantity = 1, openSidebar = true, notify = true) => {
       setCart((current) => {
         const existing = current.find((item) => item.id === product.id);
-        if (existing) return current.map((item) => item.id === product.id ? { ...item, quantity: item.quantity + quantity } : item);
-        return [...current, { ...product, quantity }];
+        // Adding (or Buy now) always ticks the item for checkout
+        if (existing) return current.map((item) => item.id === product.id ? { ...item, quantity: item.quantity + quantity, selected: true } : item);
+        return [...current, { ...product, quantity, selected: true }];
       });
       if (openSidebar) {
         setCartOpen(true);
@@ -177,6 +185,8 @@ export function StorefrontProvider({ children }: { children: React.ReactNode }) 
     },
     updateQuantity: (id, delta) => setCart((current) => current.map((item) => item.id === id ? { ...item, quantity: Math.max(1, item.quantity + delta) } : item)),
     removeFromCart: (id) => setCart((current) => current.filter((item) => item.id !== id)),
+    toggleSelected: (id) => setCart((current) => current.map((item) => item.id === id ? { ...item, selected: !isSelected(item) } : item)),
+    setAllSelected: (selected) => setCart((current) => current.map((item) => ({ ...item, selected }))),
     openCart: () => setCartOpen(true),
     closeCart: () => setCartOpen(false),
     setUser: handleSetUser,
@@ -921,15 +931,124 @@ function MobileBottomNav({ cartCount, onCart, onAccount, accountActive }: {
 }
 
 export function CartDrawer() {
-  const { cart, cartOpen, closeCart, updateQuantity, removeFromCart, user } = useStorefront();
+  const { cart, cartOpen, closeCart, updateQuantity, removeFromCart, toggleSelected, setAllSelected, user } = useStorefront();
   const router = useRouter();
+  const chosen = cart.filter(isSelected);
+  const chosenCount = chosen.reduce((sum, item) => sum + item.quantity, 0);
+  const subtotal = chosen.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const allSelected = cart.length > 0 && chosen.length === cart.length;
+  const someSelected = chosen.length > 0 && !allSelected;
+
   // Checkout needs an account: guests sign in first, then land back on checkout
   const goToCheckout = () => {
+    if (!chosen.length) return;
     closeCart();
     router.push(user ? "/checkout" : buildLoginUrl({ ref: "hcs_cart_checkout", next: "/checkout" }));
   };
-  const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  return cartOpen ? <div className="cart-overlay" onClick={closeCart}><aside className="cart-drawer" onClick={(event) => event.stopPropagation()}><div className="cart-drawer-header"><div><span className="eyebrow">Your selection</span><h2>Shopping bag <span>{cart.length}</span></h2></div><button className="icon-button" onClick={closeCart} aria-label="Close shopping bag"><X size={21} /></button></div>{cart.length === 0 ? <div className="cart-empty"><div className="empty-mark"><ShoppingBag size={22} /></div><h3>Your bag is waiting</h3><p>Explore the collection and add something made for the room.</p><Link href="/shop" className="button button-dark" onClick={closeCart}>Shop tables <ArrowRight size={16} /></Link></div> : <><div className="cart-items">{cart.map((item) => <div className="cart-item" key={item.id}><img src={item.image} alt="" /><div className="cart-item-info"><div className="cart-item-row"><div><span className="product-kicker">{item.size} · {item.category}</span><h4>{item.name}</h4></div><button className="remove-button" onClick={() => removeFromCart(item.id)} aria-label={`Remove ${item.name}`}><X size={15} /></button></div><div className="cart-item-bottom"><div className="quantity-control"><button onClick={() => updateQuantity(item.id, -1)} aria-label="Decrease quantity"><Minus size={13} /></button><span>{item.quantity}</span><button onClick={() => updateQuantity(item.id, 1)} aria-label="Increase quantity"><Plus size={13} /></button></div><strong><CountUp value={item.price * item.quantity} /></strong></div></div></div>)}</div><div className="cart-summary"><div className="cart-summary-line"><span>Subtotal</span><strong><CountUp value={subtotal} /></strong></div><p>Prices include taxes. Delivery and installation charges are confirmed with your order.</p><button className="button button-dark button-full" onClick={goToCheckout}>Continue to checkout <ArrowRight size={16} /></button></div></>}</aside></div> : null;
+
+  if (!cartOpen) return null;
+
+  return (
+    <div className="cart-overlay" onClick={closeCart}>
+      <aside className="cart-drawer" onClick={(event) => event.stopPropagation()}>
+        <div className="cart-drawer-header">
+          <div>
+            <span className="eyebrow">Your selection</span>
+            <h2>Shopping bag <span>{cart.length}</span></h2>
+          </div>
+          <button className="icon-button" onClick={closeCart} aria-label="Close shopping bag"><X size={21} /></button>
+        </div>
+
+        {cart.length === 0 ? (
+          <div className="cart-empty">
+            <div className="empty-mark"><ShoppingBag size={22} /></div>
+            <h3>Your bag is waiting</h3>
+            <p>Explore the collection and add something made for the room.</p>
+            <Link href="/shop" className="button button-dark" onClick={closeCart}>Shop tables <ArrowRight size={16} /></Link>
+          </div>
+        ) : (
+          <>
+            <div className="cart-select-bar">
+              <CheckBox
+                checked={allSelected}
+                mixed={someSelected}
+                onChange={() => setAllSelected(!allSelected)}
+                label="Select all"
+              />
+              <span className="cart-select-count">
+                {chosen.length} of {cart.length} selected
+              </span>
+            </div>
+
+            <div className="cart-items">
+              {cart.map((item) => {
+                const ticked = isSelected(item);
+                return (
+                  <div className={`cart-item ${ticked ? "" : "is-unselected"}`} key={item.id}>
+                    <CheckBox checked={ticked} onChange={() => toggleSelected(item.id)} label={`Select ${item.name}`} hideLabel />
+                    <img src={item.image} alt="" />
+                    <div className="cart-item-info">
+                      <div className="cart-item-row">
+                        <div>
+                          <span className="product-kicker">{item.size} · {item.category}</span>
+                          <h4>{item.name}</h4>
+                        </div>
+                        <button className="remove-button" onClick={() => removeFromCart(item.id)} aria-label={`Remove ${item.name}`}><X size={15} /></button>
+                      </div>
+                      <div className="cart-item-bottom">
+                        <div className="quantity-control">
+                          <button onClick={() => updateQuantity(item.id, -1)} aria-label="Decrease quantity"><Minus size={13} /></button>
+                          <span>{item.quantity}</span>
+                          <button onClick={() => updateQuantity(item.id, 1)} aria-label="Increase quantity"><Plus size={13} /></button>
+                        </div>
+                        <strong><CountUp value={item.price * item.quantity} /></strong>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="cart-summary">
+              <div className="cart-summary-line">
+                <span>Subtotal ({chosenCount} {chosenCount === 1 ? "item" : "items"})</span>
+                <strong><CountUp value={subtotal} /></strong>
+              </div>
+              <p>{chosen.length ? "Prices include taxes. Delivery and installation charges are confirmed with your order." : "Select the items you want to check out."}</p>
+              <button className="button button-dark button-full" onClick={goToCheckout} disabled={!chosen.length}>
+                {chosen.length ? <>Continue to checkout <ArrowRight size={16} /></> : "Select an item to continue"}
+              </button>
+            </div>
+          </>
+        )}
+      </aside>
+    </div>
+  );
+}
+
+/** Custom checkbox (ticked, empty, or "–" when only some items are ticked) */
+function CheckBox({ checked, mixed = false, onChange, label, hideLabel = false }: {
+  checked: boolean;
+  mixed?: boolean;
+  onChange: () => void;
+  label: string;
+  hideLabel?: boolean;
+}) {
+  return (
+    <label className={`hcs-check ${checked ? "is-checked" : ""} ${mixed ? "is-mixed" : ""}`}>
+      <input
+        type="checkbox"
+        checked={checked}
+        ref={(el) => { if (el) el.indeterminate = mixed; }}
+        onChange={onChange}
+        aria-label={hideLabel ? label : undefined}
+      />
+      <span className="hcs-check-box" aria-hidden="true">
+        {mixed ? <Minus size={13} weight="bold" /> : checked ? <Check size={13} weight="bold" /> : null}
+      </span>
+      {!hideLabel && <span className="hcs-check-label">{label}</span>}
+    </label>
+  );
 }
 
 export function ToastNotice() {
