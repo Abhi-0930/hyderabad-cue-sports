@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
-import { Check, CaretDown as ChevronDown, CaretUp as ChevronUp, MagnifyingGlass as Search, SlidersHorizontal } from "@phosphor-icons/react";
+import { CaretLeft, CaretRight, Check, CaretDown as ChevronDown, CaretUp as ChevronUp, MagnifyingGlass as Search, SlidersHorizontal } from "@phosphor-icons/react";
 import type { OrderStatus, InventoryStatus } from "@/types/admin";
 
 export type SelectOption = string | { label: string; value: string };
@@ -235,4 +235,54 @@ export function Tabs({ items, value, onChange }: { items: { label: string; value
 
 export function DropdownActions({ label = "Actions", children }: { label?: string; children: ReactNode }) {
   return <details className="dropdown-actions"><summary>{label}<ChevronDown size={14} /></summary><div className="dropdown-menu">{children}</div></details>;
+}
+
+/* Numbered page control for product, stock and customer lists:
+   "Showing 1–10 of 42"   ‹  1 … 4 5 6 … 12  ›   (phones: ‹ Page 2 of 5 ›) */
+export function pageSlice<T>(items: T[], page: number, size: number) {
+  const last = Math.max(1, Math.ceil(items.length / size));
+  const p = Math.min(Math.max(1, page), last);
+  return { page: p, last, items: items.slice((p - 1) * size, p * size), from: items.length ? (p - 1) * size + 1 : 0, to: Math.min(p * size, items.length) };
+}
+
+function pageList(page: number, last: number): (number | "gap")[] {
+  if (last <= 7) return Array.from({ length: last }, (_, i) => i + 1);
+  const nums = Array.from(new Set([1, last, page - 1, page, page + 1])).filter((n) => n >= 1 && n <= last).sort((a, b) => a - b);
+  const out: (number | "gap")[] = [];
+  nums.forEach((n, i) => {
+    if (i > 0 && n - nums[i - 1] > 1) out.push("gap");
+    out.push(n);
+  });
+  return out;
+}
+
+export function Pager({ page, last, total, from, to, noun = "products", onChange }: { page: number; last: number; total: number; from: number; to: number; noun?: string; onChange: (page: number) => void }) {
+  if (total === 0) return null;
+  return (
+    <nav className="ax-pager" aria-label="Pages">
+      <span className="ax-pager-count">Showing {from}–{to} of {total} {noun}</span>
+      {last > 1 && (
+        <div className="ax-pager-controls">
+          <button type="button" className="ax-pager-btn" disabled={page <= 1} onClick={() => onChange(page - 1)} aria-label="Previous page">
+            <CaretLeft size={15} weight="bold" />
+          </button>
+          <span className="ax-pager-pages">
+            {pageList(page, last).map((n, i) =>
+              n === "gap" ? (
+                <span key={`g${i}`} className="ax-pager-gap" aria-hidden="true">…</span>
+              ) : (
+                <button key={n} type="button" className={`ax-pager-btn ${n === page ? "is-current" : ""}`} aria-current={n === page ? "page" : undefined} aria-label={`Page ${n}`} onClick={() => n !== page && onChange(n)}>
+                  {n}
+                </button>
+              ),
+            )}
+          </span>
+          <span className="ax-pager-compact">Page {page} of {last}</span>
+          <button type="button" className="ax-pager-btn" disabled={page >= last} onClick={() => onChange(page + 1)} aria-label="Next page">
+            <CaretRight size={15} weight="bold" />
+          </button>
+        </div>
+      )}
+    </nav>
+  );
 }
