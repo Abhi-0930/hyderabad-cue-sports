@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react";
+import { tintProps } from "@/lib/site-content";
 
 export interface PromoSlide {
   id: string;
@@ -17,6 +18,8 @@ export interface PromoSlide {
   hasUnderline?: boolean;
   isRibbonBadge?: boolean;
   hasGoldBar?: boolean;
+  /** Optional background colour chosen in the admin panel (text adapts to it) */
+  customColor?: string;
 }
 
 export const defaultPromoSlides: PromoSlide[] = [
@@ -267,10 +270,12 @@ export function PromoBannerCarousel({
           <div className="promo-carousel-slider">
             {slides.map((slide) => {
               const themeClass = slide.theme ? `theme-${slide.theme}` : "theme-dark";
+              const tint = tintProps(slide.customColor);
               return (
                 <div
                   key={slide.id}
-                  className={`promo-banner-card ${themeClass}`}
+                  className={`promo-banner-card ${themeClass} ${tint.className}`.trim()}
+                  style={tint.style}
                 >
                   {/* Clean Background Image */}
                   <div className="promo-card-bg">
@@ -281,7 +286,8 @@ export function PromoBannerCarousel({
                       loading="lazy"
                       draggable={false}
                     />
-                    {slide.theme === "dark" && <div className="promo-overlay-gradient" />}
+                    {slide.theme === "dark" && !slide.customColor && <div className="promo-overlay-gradient" />}
+                    {slide.customColor && <div className="promo-tint" />}
                   </div>
 
                   {/* Standalone HTML/CSS Content */}
@@ -318,7 +324,7 @@ export function PromoBannerCarousel({
                       <Link
                         href={slide.href}
                         onClick={handleLinkClick}
-                        className={`promo-action-btn ${slide.theme === "dark" ? "btn-gold" : "btn-forest"}`}
+                        className={`promo-action-btn ${(slide.customColor ? tint.className.includes("tint-dark") : slide.theme === "dark") ? "btn-gold" : "btn-forest"}`}
                       >
                         <span>{slide.buttonText}</span>
                         <ArrowRight size={14} className="promo-btn-arrow" />
