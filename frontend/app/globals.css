@@ -10507,10 +10507,10 @@ h6:not(#_) {
 .detail-price-row strong:not(#_),
 .quick-view-price:not(#_),
 .cart-item-bottom strong:not(#_),
-.cart-summary-line strong:not(#_),
-.equipment-price-tag:not(#_) {
+.cart-summary-line strong:not(#_) {
   font-weight: 600 !important;
 }
+.equipment-price-tag:not(#_) { font-weight: 500 !important; }
 
 /* Struck-through old prices stay regular */
 .featured-product-price del:not(#_),
@@ -10573,3 +10573,25 @@ h6:not(#_) {
 .promo-title-curve, .promo-gold-bar { display: none !important; }
 .hcs-footer { border-top: 0; }
 .desktop-nav a:after { content: none; }
+
+/* ==========================================================================
+   Type weight: bold (600) only for headings, the main selling prices, the
+   rating score and the brand. Buttons, labels, chips, badges, tags, names,
+   delivery text and secondary prices use medium (500).
+   ========================================================================== */
+:root body :is(strong, b, button, label, small, .button, .pd-breadcrumb a, .pd-breadcrumb span,
+  [class*="btn"], [class*="cta"], [class*="badge"], [class*="chip"], [class*="pill"],
+  [class*="ribbon"], [class*="label"], [class*="tag"], [class*="link"], [class*="toggle"],
+  .home-consult-secondary, .home-consult-whatsapp, .home-consult-callback, .home-consult-guide-title,
+  .home-size-price, .equipment-price-tag, .pd-discount, .pd-add, .pd-buy-now, .pd-del-change,
+  .mobile-address-toggle span, .pd-qty span, .promo-action-btn span) {
+  font-weight: 500 !important;
+}
+
+/* What stays bold */
+:root:root body :is(h1, h2, h3, h4, h1 *, h2 *, h3 *, h4 *),
+:root:root body :is(.product-card-meta > strong, .pd-price, .pd-review-score strong, .home-size-body > strong,
+  .promo-ribbon-text) {
+  font-weight: 600 !important;
+}
+html:root body .hcs-auth-badge { font-weight: 700 !important; } /* logo mark keeps its own weight */
