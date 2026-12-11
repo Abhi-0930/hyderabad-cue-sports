@@ -183,7 +183,7 @@ export function TableToolbar({ children, filterLabel = "Filters" }: { children: 
 }
 
 export function EmptyState({ title, description }: { title: string; description: string }) {
-  return <div className="empty-state"><div className="empty-state-mark">—</div><h3>{title}</h3><p>{description}</p></div>;
+  return <div className="empty-state"><div className="empty-state-mark" aria-hidden="true" /><h3>{title}</h3><p>{description}</p></div>;
 }
 
 export function LoadingState({ label = "Loading your store" }: { label?: string }) {
