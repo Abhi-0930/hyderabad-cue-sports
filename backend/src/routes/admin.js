@@ -1,6 +1,9 @@
 const crypto = require("crypto");
 const db = require("../db");
 const { signSessionJwt, verifySessionJwt, normalizeEmail, decryptPII } = require("../utils/crypto");
+const {
+  SECTIONS, THEMES, BANNER_COLUMNS, validateBanner, validateLayout, toApiBanner,
+} = require("../utils/site-content");
 
 const ADMIN_COOKIE_NAME = "hcs_admin_session";
 
@@ -23,6 +26,17 @@ function getAuthenticatedAdmin(request) {
   } catch {
     return null;
   }
+}
+
+/** Returns the signed-in admin, or sends 401 and returns null */
+function requireAdmin(request, reply) {
+  const admin = getAuthenticatedAdmin(request);
+  if (!admin) {
+    reply.status(401);
+    reply.send({ success: false, message: "Unauthorized admin request." });
+    return null;
+  }
+  return admin;
 }
 
 /**
@@ -471,6 +485,7 @@ async function adminRoutes(fastify) {
 
   // POST /api/admin/products - Create or update a product in PostgreSQL
   fastify.post("/products", async (request, reply) => {
+    if (!requireAdmin(request, reply)) return reply;
     try {
       const prod = request.body || {};
       if (!prod.name || !prod.name.trim()) {
@@ -607,6 +622,7 @@ async function adminRoutes(fastify) {
 
   // DELETE /api/admin/products/:id - Delete product from PostgreSQL
   fastify.delete("/products/:id", async (request, reply) => {
+    if (!requireAdmin(request, reply)) return reply;
     const { id } = request.params;
     try {
       const { rowCount } = await db.query("DELETE FROM public.products WHERE id = $1", [id]);
@@ -620,6 +636,491 @@ async function adminRoutes(fastify) {
       reply.status(500);
       return { success: false, message: "Failed to delete product", error: err.message };
     }
+  });
+
+  // =========================================================================
+  // HOMEPAGE BANNERS & SECTION ORDER (no CMS: fixed spots, fixed sections)
+  // =========================================================================
+
+  // GET /api/admin/site - Everything the Banners and Homepage layout screens need
+  fastify.get("/site", async (request, reply) => {
+    if (!requireAdmin(request, reply)) return reply;
+    const [banners, layout] = await Promise.all([
+      db.query("SELECT * FROM public.site_banners ORDER BY placement, position, created_at"),
+      db.query("SELECT value FROM public.site_settings WHERE key = 'homepage_layout' LIMIT 1"),
+    ]);
+    return {
+      success: true,
+      data: {
+        banners: banners.rows.map(toApiBanner),
+        layout: validateLayout(layout.rows[0]?.value ?? []).layout,
+        sections: SECTIONS,
+        themes: THEMES,
+      },
+    };
+  });
+
+  const fromApi = (b = {}) => ({
+    placement: b.placement,
+    position: b.position,
+    is_active: b.isActive,
+    kicker: b.kicker,
+    title: b.title,
+    highlight: b.highlight,
+    subtitle: b.subtitle,
+    cta_label: b.ctaLabel,
+    cta_href: b.ctaHref,
+    cta2_label: b.cta2Label,
+    cta2_href: b.cta2Href,
+    image: b.image,
+    image_alt: b.imageAlt,
+    theme: b.theme,
+    custom_color: b.customColor,
+  });
+
+  // PUT /api/admin/site/banners/:id - Edit a banner
+  fastify.put("/site/banners/:id", async (request, reply) => {
+    if (!requireAdmin(request, reply)) return reply;
+    const { id } = request.params;
+    const existing = await db.query("SELECT placement FROM public.site_banners WHERE id = $1", [id]);
+    if (!existing.rows.length) {
+      reply.status(404);
+      return { success: false, message: "Banner not found" };
+    }
+    // A banner's spot never changes; only its content and look
+    const { banner, error } = validateBanner({ ...fromApi(request.body), placement: existing.rows[0].placement });
+    if (error) {
+      reply.status(400);
+      return { success: false, message: error };
+    }
+    const sets = BANNER_COLUMNS.map((c, i) => `${c} = $${i + 2}`).join(", ");
+    const { rows } = await db.query(
+      `UPDATE public.site_banners SET ${sets}, updated_at = NOW() WHERE id = $1 RETURNING *`,
+      [id, ...BANNER_COLUMNS.map((c) => banner[c])]
+    );
+    return { success: true, data: toApiBanner(rows[0]) };
+  });
+
+  // POST /api/admin/site/banners - Add a promo slide (hero and statement are single spots)
+  fastify.post("/site/banners", async (request, reply) => {
+    if (!requireAdmin(request, reply)) return reply;
+    const { banner, error } = validateBanner({ ...fromApi(request.body), placement: "promo" });
+    if (error) {
+      reply.status(400);
+      return { success: false, message: error };
+    }
+    const count = await db.query("SELECT COUNT(*)::int AS n FROM public.site_banners WHERE placement = 'promo'");
+    if (count.rows[0].n >= 12) {
+      reply.status(400);
+      return { success: false, message: "Up to 12 promo banners are allowed" };
+    }
+    const next = await db.query("SELECT COALESCE(MAX(position), -1) + 1 AS p FROM public.site_banners WHERE placement = 'promo'");
+    banner.position = next.rows[0].p;
+    const id = `promo-${Date.now().toString(36)}`;
+    const cols = ["id", ...BANNER_COLUMNS];
+    const { rows } = await db.query(
+      `INSERT INTO public.site_banners (${cols.join(", ")}) VALUES (${cols.map((_, i) => `$${i + 1}`).join(", ")}) RETURNING *`,
+      [id, ...BANNER_COLUMNS.map((c) => banner[c])]
+    );
+    reply.status(201);
+    return { success: true, data: toApiBanner(rows[0]) };
+  });
+
+  // DELETE /api/admin/site/banners/:id - Remove a promo slide
+  fastify.delete("/site/banners/:id", async (request, reply) => {
+    if (!requireAdmin(request, reply)) return reply;
+    const { rowCount } = await db.query(
+      "DELETE FROM public.site_banners WHERE id = $1 AND placement = 'promo'",
+      [request.params.id]
+    );
+    if (!rowCount) {
+      reply.status(404);
+      return { success: false, message: "Only promo banners can be deleted" };
+    }
+    return { success: true };
+  });
+
+  // PUT /api/admin/site/banners-order - New order of the promo slides: { ids: [...] }
+  fastify.put("/site/banners-order", async (request, reply) => {
+    if (!requireAdmin(request, reply)) return reply;
+    const ids = Array.isArray(request.body?.ids) ? request.body.ids.filter((x) => typeof x === "string").slice(0, 50) : [];
+    if (!ids.length) {
+      reply.status(400);
+      return { success: false, message: "Send the banner ids in their new order" };
+    }
+    const client = await db.pool.connect();
+    try {
+      await client.query("BEGIN");
+      for (let i = 0; i < ids.length; i++) {
+        await client.query(
+          "UPDATE public.site_banners SET position = $1, updated_at = NOW() WHERE id = $2 AND placement = 'promo'",
+          [i, ids[i]]
+        );
+      }
+      await client.query("COMMIT");
+    } catch (err) {
+      await client.query("ROLLBACK");
+      throw err;
+    } finally {
+      client.release();
+    }
+    return { success: true };
+  });
+
+  // PUT /api/admin/site/layout - Homepage section order and visibility
+  fastify.put("/site/layout", async (request, reply) => {
+    if (!requireAdmin(request, reply)) return reply;
+    const { layout, error } = validateLayout(request.body?.layout);
+    if (error) {
+      reply.status(400);
+      return { success: false, message: error };
+    }
+    await db.query(
+      `INSERT INTO public.site_settings (key, value, updated_at) VALUES ('homepage_layout', $1::jsonb, NOW())
+       ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`,
+      [JSON.stringify(layout)]
+    );
+    return { success: true, data: { layout } };
+  });
+
+  // =========================================================================
+  // ORDERS
+  // =========================================================================
+
+  const ORDER_FLOW = ["placed", "confirmed", "processing", "shipped", "delivered"];
+  const ORDER_STATUSES = [...ORDER_FLOW, "cancelled"];
+  const PAYMENT_STATUSES = ["pending", "paid", "failed", "refunded"];
+  const safeDecrypt = (v) => {
+    if (!v) return "";
+    try {
+      return decryptPII(v) || "";
+    } catch {
+      return "";
+    }
+  };
+  const orderOut = (o, items) => ({
+    id: o.id,
+    orderNumber: o.order_number,
+    customerId: o.customer_id,
+    customerName: o.customer_name,
+    customerEmail: safeDecrypt(o.customer_email),
+    customerPhone: safeDecrypt(o.customer_phone),
+    shippingAddress: o.shipping_address || {},
+    subtotal: Number(o.subtotal),
+    tax: Number(o.tax || 0),
+    shippingCharge: Number(o.shipping_charge || 0),
+    total: Number(o.total_amount),
+    paymentMethod: o.payment_method,
+    paymentStatus: o.payment_status,
+    orderStatus: o.order_status,
+    courier: o.courier,
+    trackingNumber: o.tracking_number,
+    statusHistory: o.status_history || [],
+    notes: o.notes,
+    createdAt: o.created_at,
+    updatedAt: o.updated_at,
+    itemCount: items ? items.reduce((n, i) => n + Number(i.quantity), 0) : Number(o.item_count || 0),
+    items: items
+      ? items.map((i) => ({
+          id: i.id,
+          productId: i.product_id,
+          name: i.product_name,
+          image: i.product_image,
+          unitPrice: Number(i.unit_price),
+          quantity: Number(i.quantity),
+          total: Number(i.total_price),
+        }))
+      : undefined,
+  });
+
+  // GET /api/admin/orders?status=&q=
+  fastify.get("/orders", async (request, reply) => {
+    if (!requireAdmin(request, reply)) return reply;
+    const { status, q } = request.query || {};
+    const params = [];
+    const where = [];
+    if (status && ORDER_STATUSES.includes(status)) {
+      params.push(status);
+      where.push(`o.order_status = $${params.length}`);
+    }
+    if (q && String(q).trim()) {
+      params.push(`%${String(q).trim().slice(0, 60)}%`);
+      where.push(`(o.order_number ILIKE $${params.length} OR o.customer_name ILIKE $${params.length})`);
+    }
+    const { rows } = await db.query(
+      `SELECT o.*, COALESCE(SUM(i.quantity), 0) AS item_count
+         FROM public.orders o
+         LEFT JOIN public.order_items i ON i.order_id = o.id
+        ${where.length ? `WHERE ${where.join(" AND ")}` : ""}
+        GROUP BY o.id
+        ORDER BY o.created_at DESC
+        LIMIT 500`,
+      params
+    );
+    const counts = await db.query("SELECT order_status, COUNT(*)::int AS n FROM public.orders GROUP BY order_status");
+    return {
+      success: true,
+      data: rows.map((o) => orderOut(o)),
+      counts: Object.fromEntries(counts.rows.map((r) => [r.order_status, r.n])),
+    };
+  });
+
+  // GET /api/admin/orders/:id
+  fastify.get("/orders/:id", async (request, reply) => {
+    if (!requireAdmin(request, reply)) return reply;
+    const { rows } = await db.query("SELECT * FROM public.orders WHERE id::text = $1 OR order_number = $1 LIMIT 1", [request.params.id]);
+    if (!rows.length) {
+      reply.status(404);
+      return { success: false, message: "Order not found" };
+    }
+    const items = await db.query("SELECT * FROM public.order_items WHERE order_id = $1", [rows[0].id]);
+    return { success: true, data: orderOut(rows[0], items.rows) };
+  });
+
+  // PATCH /api/admin/orders/:id  { orderStatus?, paymentStatus?, courier?, trackingNumber? }
+  fastify.patch("/orders/:id", async (request, reply) => {
+    const admin = requireAdmin(request, reply);
+    if (!admin) return reply;
+    const body = request.body || {};
+    const client = await db.pool.connect();
+    try {
+      await client.query("BEGIN");
+      const { rows } = await client.query("SELECT * FROM public.orders WHERE id::text = $1 FOR UPDATE", [request.params.id]);
+      if (!rows.length) {
+        await client.query("ROLLBACK");
+        reply.status(404);
+        return { success: false, message: "Order not found" };
+      }
+      const order = rows[0];
+      const history = Array.isArray(order.status_history) ? [...order.status_history] : [];
+      let orderStatus = order.order_status;
+      let paymentStatus = order.payment_status;
+
+      if (body.orderStatus !== undefined && body.orderStatus !== order.order_status) {
+        if (!ORDER_STATUSES.includes(body.orderStatus)) {
+          await client.query("ROLLBACK");
+          reply.status(400);
+          return { success: false, message: "Unknown order status" };
+        }
+        if (order.order_status === "cancelled" || order.order_status === "delivered") {
+          await client.query("ROLLBACK");
+          reply.status(400);
+          return { success: false, message: `This order is already ${order.order_status}.` };
+        }
+        if (body.orderStatus !== "cancelled" && ORDER_FLOW.indexOf(body.orderStatus) < ORDER_FLOW.indexOf(order.order_status)) {
+          await client.query("ROLLBACK");
+          reply.status(400);
+          return { success: false, message: "An order can only move forward." };
+        }
+        // Cancelling puts the stock back (made-to-order items never took any)
+        if (body.orderStatus === "cancelled") {
+          await client.query(
+            `UPDATE public.products p
+                SET stock_quantity = p.stock_quantity + i.quantity, updated_at = NOW()
+               FROM public.order_items i
+              WHERE i.order_id = $1 AND p.id = i.product_id AND p.availability <> 'Made to order'`,
+            [order.id]
+          );
+        }
+        orderStatus = body.orderStatus;
+        history.push({ status: orderStatus, at: new Date().toISOString(), by: admin.email || "admin" });
+      }
+
+      if (body.paymentStatus !== undefined && body.paymentStatus !== order.payment_status) {
+        if (!PAYMENT_STATUSES.includes(body.paymentStatus)) {
+          await client.query("ROLLBACK");
+          reply.status(400);
+          return { success: false, message: "Unknown payment status" };
+        }
+        paymentStatus = body.paymentStatus;
+        history.push({ status: `payment:${paymentStatus}`, at: new Date().toISOString(), by: admin.email || "admin" });
+      }
+
+      const clip = (v, n) => (v === undefined ? undefined : v === null || v === "" ? null : String(v).trim().slice(0, n));
+      const courier = clip(body.courier, 60);
+      const tracking = clip(body.trackingNumber, 80);
+
+      const updated = await client.query(
+        `UPDATE public.orders
+            SET order_status = $2, payment_status = $3,
+                courier = COALESCE($4, courier), tracking_number = COALESCE($5, tracking_number),
+                status_history = $6::jsonb, updated_at = NOW()
+          WHERE id = $1
+          RETURNING *`,
+        [order.id, orderStatus, paymentStatus, courier === undefined ? null : courier, tracking === undefined ? null : tracking, JSON.stringify(history)]
+      );
+      // Allow clearing courier / tracking explicitly
+      if (body.courier === "" || body.trackingNumber === "") {
+        await client.query(
+          `UPDATE public.orders SET courier = CASE WHEN $2 THEN NULL ELSE courier END,
+                  tracking_number = CASE WHEN $3 THEN NULL ELSE tracking_number END WHERE id = $1`,
+          [order.id, body.courier === "", body.trackingNumber === ""]
+        );
+      }
+      await client.query("COMMIT");
+      const items = await db.query("SELECT * FROM public.order_items WHERE order_id = $1", [order.id]);
+      const fresh = await db.query("SELECT * FROM public.orders WHERE id = $1", [order.id]);
+      return { success: true, data: orderOut(fresh.rows[0] || updated.rows[0], items.rows) };
+    } catch (err) {
+      await client.query("ROLLBACK");
+      request.log.error(err);
+      reply.status(500);
+      return { success: false, message: "Couldn't update the order" };
+    } finally {
+      client.release();
+    }
+  });
+
+  // =========================================================================
+  // DASHBOARD
+  // =========================================================================
+
+  // GET /api/admin/stats
+  fastify.get("/stats", async (request, reply) => {
+    if (!requireAdmin(request, reply)) return reply;
+    const [totals, last30, prev30, byDay, lowStock, recent, customers, enquiries] = await Promise.all([
+      db.query(`SELECT COUNT(*)::int AS orders,
+                       COALESCE(SUM(total_amount) FILTER (WHERE order_status <> 'cancelled'), 0)::float AS revenue,
+                       COALESCE(SUM(total_amount) FILTER (WHERE payment_status = 'paid'), 0)::float AS paid,
+                       COUNT(*) FILTER (WHERE order_status IN ('placed', 'confirmed', 'processing'))::int AS to_fulfil
+                  FROM public.orders`),
+      db.query(`SELECT COUNT(*)::int AS orders, COALESCE(SUM(total_amount), 0)::float AS revenue
+                  FROM public.orders WHERE order_status <> 'cancelled' AND created_at >= NOW() - INTERVAL '30 days'`),
+      db.query(`SELECT COUNT(*)::int AS orders, COALESCE(SUM(total_amount), 0)::float AS revenue
+                  FROM public.orders WHERE order_status <> 'cancelled'
+                   AND created_at >= NOW() - INTERVAL '60 days' AND created_at < NOW() - INTERVAL '30 days'`),
+      db.query(`SELECT to_char(d::date, 'YYYY-MM-DD') AS day,
+                       COALESCE(SUM(o.total_amount), 0)::float AS revenue, COUNT(o.id)::int AS orders
+                  FROM generate_series(NOW()::date - 29, NOW()::date, '1 day') d
+                  LEFT JOIN public.orders o ON o.created_at::date = d::date AND o.order_status <> 'cancelled'
+                 GROUP BY d ORDER BY d`),
+      db.query(`SELECT id, name, image, stock_quantity, availability FROM public.products
+                 WHERE availability <> 'Made to order' AND stock_quantity <= 3
+                 ORDER BY stock_quantity ASC LIMIT 6`),
+      db.query(`SELECT o.*, COALESCE(SUM(i.quantity), 0) AS item_count FROM public.orders o
+                  LEFT JOIN public.order_items i ON i.order_id = o.id
+                 GROUP BY o.id ORDER BY o.created_at DESC LIMIT 6`),
+      db.query(`SELECT COUNT(*)::int AS total,
+                       COUNT(*) FILTER (WHERE created_at >= NOW() - INTERVAL '30 days')::int AS recent
+                  FROM public.customers`),
+      db.query(`SELECT COUNT(*) FILTER (WHERE status = 'new')::int AS new FROM public.inquiries`),
+    ]);
+    const t = totals.rows[0];
+    const nonCancelled = await db.query("SELECT COUNT(*)::int AS n FROM public.orders WHERE order_status <> 'cancelled'");
+    return {
+      success: true,
+      data: {
+        revenue: t.revenue,
+        paidRevenue: t.paid,
+        orders: t.orders,
+        toFulfil: t.to_fulfil,
+        averageOrder: nonCancelled.rows[0].n ? t.revenue / nonCancelled.rows[0].n : 0,
+        customers: customers.rows[0].total,
+        newCustomers30: customers.rows[0].recent,
+        newEnquiries: enquiries.rows[0].new,
+        last30: last30.rows[0],
+        prev30: prev30.rows[0],
+        byDay: byDay.rows,
+        lowStock: lowStock.rows.map((p) => ({ id: p.id, name: p.name, image: p.image, stock: p.stock_quantity, availability: p.availability })),
+        recentOrders: recent.rows.map((o) => orderOut(o)),
+      },
+    };
+  });
+
+  // =========================================================================
+  // INVENTORY
+  // =========================================================================
+
+  /** Stock number → what the shop shows (made-to-order is set by hand) */
+  const availabilityFor = (stock, current) => {
+    if (current === "Made to order") return current;
+    if (stock <= 0) return "Out of stock";
+    if (stock <= 3) return "Low stock";
+    return "In stock";
+  };
+
+  // PATCH /api/admin/products/:id/stock  { stock?, madeToOrder? }
+  fastify.patch("/products/:id/stock", async (request, reply) => {
+    if (!requireAdmin(request, reply)) return reply;
+    const { stock, madeToOrder } = request.body || {};
+    const { rows } = await db.query("SELECT stock_quantity, availability FROM public.products WHERE id = $1", [request.params.id]);
+    if (!rows.length) {
+      reply.status(404);
+      return { success: false, message: "Product not found" };
+    }
+    let qty = rows[0].stock_quantity ?? 0;
+    if (stock !== undefined) {
+      const n = Number(stock);
+      if (!Number.isInteger(n) || n < 0 || n > 100000) {
+        reply.status(400);
+        return { success: false, message: "Stock must be a whole number from 0 upwards" };
+      }
+      qty = n;
+    }
+    let current = rows[0].availability;
+    if (madeToOrder === true) current = "Made to order";
+    if (madeToOrder === false && current === "Made to order") current = "In stock";
+    const availability = availabilityFor(qty, current);
+    const upd = await db.query(
+      "UPDATE public.products SET stock_quantity = $2, availability = $3, updated_at = NOW() WHERE id = $1 RETURNING id, name, stock_quantity, availability",
+      [request.params.id, qty, availability]
+    );
+    const r = upd.rows[0];
+    return { success: true, data: { id: r.id, name: r.name, stock: r.stock_quantity, availability: r.availability } };
+  });
+
+  // =========================================================================
+  // ENQUIRIES
+  // =========================================================================
+
+  const ENQUIRY_STATUSES = ["new", "contacted", "scheduled_survey", "closed"];
+
+  // GET /api/admin/inquiries?status=
+  fastify.get("/inquiries", async (request, reply) => {
+    if (!requireAdmin(request, reply)) return reply;
+    const { status } = request.query || {};
+    const params = [];
+    let where = "";
+    if (status && ENQUIRY_STATUSES.includes(status)) {
+      params.push(status);
+      where = "WHERE status = $1";
+    }
+    const { rows } = await db.query(`SELECT * FROM public.inquiries ${where} ORDER BY created_at DESC LIMIT 500`, params);
+    const counts = await db.query("SELECT status, COUNT(*)::int AS n FROM public.inquiries GROUP BY status");
+    return {
+      success: true,
+      data: rows.map((r) => ({
+        id: r.id,
+        fullName: r.full_name,
+        phone: safeDecrypt(r.phone),
+        email: safeDecrypt(r.email),
+        city: r.city,
+        productId: r.product_id,
+        productInterest: r.product_interest,
+        roomDimensions: r.room_dimensions,
+        message: r.message,
+        status: r.status,
+        createdAt: r.created_at,
+        updatedAt: r.updated_at,
+      })),
+      counts: Object.fromEntries(counts.rows.map((r) => [r.status, r.n])),
+    };
+  });
+
+  // PATCH /api/admin/inquiries/:id  { status }
+  fastify.patch("/inquiries/:id", async (request, reply) => {
+    if (!requireAdmin(request, reply)) return reply;
+    const { status } = request.body || {};
+    if (!ENQUIRY_STATUSES.includes(status)) {
+      reply.status(400);
+      return { success: false, message: "Unknown enquiry status" };
+    }
+    const { rowCount } = await db.query("UPDATE public.inquiries SET status = $2, updated_at = NOW() WHERE id::text = $1", [request.params.id, status]);
+    if (!rowCount) {
+      reply.status(404);
+      return { success: false, message: "Enquiry not found" };
+    }
+    return { success: true, data: { id: request.params.id, status } };
   });
 }
 
