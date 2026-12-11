@@ -22,8 +22,8 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Hyderabad Cue Sports — Premium Snooker Tables, Cues & Accessories",
-  description: "Hyderabad Cue Sports — premium snooker tables, cues, balls, table cloth, scoreboards and lighting, delivered and installed across India.",
+  title: "Hyderabad Cue Sports | Snooker Tables, Cues & Accessories",
+  description: "Hyderabad Cue Sports: snooker tables, cues, balls, table cloth, scoreboards and lighting, delivered and installed across India.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
