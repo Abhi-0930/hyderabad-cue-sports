@@ -43,7 +43,11 @@ async function seedAdmin() {
   console.log("✅ public.admin_users table & RLS policies verified.");
 
   const email = "admin@hyderabadcuesports.in";
-  const initialPassword = process.env.ADMIN_INITIAL_PASSWORD || "Admin@HCS2026";
+  const initialPassword = process.env.ADMIN_INITIAL_PASSWORD;
+  if (!initialPassword || initialPassword.length < 12) {
+    console.error("Set ADMIN_INITIAL_PASSWORD (at least 12 characters) before running this script. There is no default password.");
+    process.exit(1);
+  }
   const passwordHash = hashPassword(initialPassword);
 
   const res = await db.query(
