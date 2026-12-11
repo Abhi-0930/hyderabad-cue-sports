@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, CaretLeft as ChevronLeft, CaretRight as ChevronRight, DownloadSimple as Download, EnvelopeSimple as Mail, DotsThree as MoreHorizontal, PencilSimple as Pencil, Phone, Plus, MagnifyingGlass as Search, FloppyDisk as Save } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { formatINR } from "@/data/mockData";
-import { Badge, Button, EmptyState, SectionCard, SelectField, SortIcon } from "@/components/admin/Primitives";
+import { Badge, Button, EmptyState, Pager, pageSlice, SectionCard, SelectField, SortIcon } from "@/components/admin/Primitives";
 import { TableSkeleton } from "@/components/admin/Skeletons";
 import type { AccountStatus, CustomerRecord } from "@/types/admin";
 import { API_BASE } from "@/lib/api";
@@ -23,7 +23,7 @@ export default function CustomerModule() {
   const [status, setStatus] = useState("All statuses");
   const [sort, setSort] = useState<{ key: "name" | "joined" | "orders" | "spent"; direction: "asc" | "desc" } | null>(null);
   const [page, setPage] = useState(1);
-  const pageSize = 6;
+  const pageSize = 10;
 
   const fetchCustomers = async () => {
     try {
@@ -92,8 +92,8 @@ export default function CustomerModule() {
     );
   }, [customers, query, segment, sort, status]);
 
-  const paged = filtered.slice((page - 1) * pageSize, page * pageSize);
-  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const pageInfo = pageSlice(filtered, page, pageSize);
+  const paged = pageInfo.items;
 
   const toggleSort = (key: "name" | "joined" | "orders" | "spent") =>
     setSort((current) => (current?.key === key ? { key, direction: current.direction === "asc" ? "desc" : "asc" } : { key, direction: "asc" }));
@@ -174,18 +174,7 @@ export default function CustomerModule() {
                 <EmptyState title="No customers found" description="When users register via the storefront, their accounts will appear here automatically." />
               )}
             </div>
-            <div className="table-footer">
-              <span>Showing {filtered.length ? (page - 1) * pageSize + 1 : 0}–{Math.min(page * pageSize, filtered.length)} of {filtered.length}</span>
-              <div className="pagination">
-                <Button variant="outline" size="sm" disabled={page === 1} onClick={() => setPage((current) => Math.max(1, current - 1))}>
-                  <ChevronLeft size={14} />
-                </Button>
-                <span>Page {page} of {totalPages}</span>
-                <Button variant="outline" size="sm" disabled={page === totalPages} onClick={() => setPage((current) => Math.min(totalPages, current + 1))}>
-                  <ChevronRight size={14} />
-                </Button>
-              </div>
-            </div>
+            <Pager page={pageInfo.page} last={pageInfo.last} total={filtered.length} from={pageInfo.from} to={pageInfo.to} noun="customers" onChange={setPage} />
           </>
         )}
       </SectionCard>
