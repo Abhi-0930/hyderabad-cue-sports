@@ -162,7 +162,6 @@ export function CheckoutPage() {
         <div className="ck-empty">
           <span className="ck-empty-icon"><ShoppingCartSimple size={32} /></span>
           <h1>No items selected</h1>
-          <p>Tick the items you want to buy in your bag, then come back to check out.</p>
           <button type="button" className="ck-btn ck-btn-primary" onClick={openCart}>Open your bag</button>
         </div>
       </div>
@@ -176,7 +175,6 @@ export function CheckoutPage() {
         <div className="ck-empty">
           <span className="ck-empty-icon"><ShoppingCartSimple size={32} /></span>
           <h1>Your cart is empty</h1>
-          <p>Add tables, cues and accessories to your cart and check out here.</p>
           <Link href="/shop" className="ck-btn ck-btn-primary">Continue shopping</Link>
         </div>
         <div className="ck-related"><RelatedRail title="Popular right now" items={products.slice(0, 10)} /></div>
