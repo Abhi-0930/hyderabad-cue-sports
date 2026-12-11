@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Fragment, FormEvent, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowRight, Check, CaretDown as ChevronDown, CaretLeft as ChevronLeft, CaretRight as ChevronRight, Heart, CircleNotch as Loader2, Minus, Plus, Ruler, MagnifyingGlass as Search, ShieldCheck, ShoppingBagOpen as ShoppingBag, ShoppingCartSimple as ShoppingCart, Sparkle as Sparkles, Star, Truck, X } from "@phosphor-icons/react";
 import { accessoryCategories, accessoryDeals, collectionCards, formatInr, getProduct, Product, products, fetchStorefrontProducts, fetchStorefrontProductBySlug } from "@/lib/products";
@@ -15,6 +15,7 @@ import { applyShopFilters, readShopFilters, ShopToolbar } from "@/components/sho
 import { ProductDetailView } from "@/components/product-detail";
 import { ProductCardSkeleton, ProductDetailSkeleton, ProductGridSkeleton } from "@/components/skeletons";
 import { buildProductUrl, verifyProductUrlSignature } from "@/lib/url";
+import { Pagination, pageSlice } from "@/components/pagination";
 
 /* ---------- Homepage banners (content from the admin panel) ---------- */
 
@@ -64,8 +65,7 @@ function HeroBanner({ banner }: { banner: SiteBanner }) {
       <div className="hero-content container">
         <div className="hero-copy">
           <h1><BannerTitle banner={banner} /></h1>
-          {banner.subtitle && <p>{banner.subtitle}</p>}
-          <div className="hero-actions">
+            <div className="hero-actions">
             <Link href={banner.ctaHref} className="button button-dark">
               {banner.ctaLabel} <ArrowRight size={15} />
             </Link>
@@ -88,7 +88,6 @@ function StatementBanner({ banner }: { banner: SiteBanner }) {
       <div className="statement-banner-image"><img src={banner.image} alt={banner.imageAlt || ""} /></div>
       <div className="statement-banner-content">
         <h2><BannerTitle banner={banner} /></h2>
-        {banner.subtitle && <p>{banner.subtitle}</p>}
         <Link href={banner.ctaHref} className="statement-banner-cta">{banner.ctaLabel} <ArrowRight size={17} /></Link>
       </div>
     </section>
@@ -263,7 +262,7 @@ export function HomePage({ siteContent }: { siteContent?: SiteContent | null } =
                   </div>
                   <div className="amazon-deal-body">
                     <h3 className="amazon-deal-name">{item.name}</h3>
-                    <span className="amazon-deal-subtext">{item.subtitle}</span>
+                    
                   </div>
                 </Link>
               ))}
@@ -285,6 +284,8 @@ export function HomePage({ siteContent }: { siteContent?: SiteContent | null } =
   </>;
 }
 
+const SHOP_PAGE_SIZE = 12;
+
 export function ShopPage() {
   // Filters and sort come from the URL (navbar, search, homepage links and
   // the Filters panel all just change the link).
@@ -303,13 +304,30 @@ export function ShopPage() {
       .finally(() => setReady(true));
   }, []);
 
-  const filterKey = searchParams.toString();
+  const filterParams = new URLSearchParams(searchParams.toString());
+  filterParams.delete("page");
+  const filterKey = filterParams.toString();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const filteredProducts = useMemo(() => applyShopFilters(liveProducts, filters), [liveProducts, filterKey]);
 
+  // 12 per page (fills 4, 3 and 2 column grids evenly). The page lives in the link (?page=2)
+  // so Back, refresh and shared links keep it; changing a filter starts again at page 1.
+  const router = useRouter();
+  const pathname = usePathname();
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const paged = pageSlice(filteredProducts, Number(searchParams.get("page")) || 1, SHOP_PAGE_SIZE);
+  const goToPage = (n: number) => {
+    const next = new URLSearchParams(searchParams.toString());
+    if (n <= 1) next.delete("page"); else next.set("page", String(n));
+    const qs = next.toString();
+    router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    const top = (resultsRef.current?.getBoundingClientRect().top ?? 0) + window.scrollY - 140;
+    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+  };
+
   return <>
     <section className="shop-section">
-      <div className="shop-body"><ShopToolbar allProducts={liveProducts} resultCount={filteredProducts.length} /><div className="shop-layout"><div className="shop-results">{!ready ? <ProductGridSkeleton /> : filteredProducts.length > 0 ? <div className="product-grid shop-product-grid">{filteredProducts.map((product) => <ProductCard key={product.id} product={product} onQuickView={setQuickProduct} />)}</div> : <div className="shop-empty"><span className="shop-empty-icon"><Search size={26} /></span><h2>No products here yet</h2><p>Try another category or search for something else.</p><Link href="/shop" className="shop-empty-btn">View all products <ArrowRight size={16} /></Link></div>}</div></div></div></section>
+      <div className="shop-body"><ShopToolbar allProducts={liveProducts} resultCount={filteredProducts.length} /><div className="shop-layout"><div className="shop-results" ref={resultsRef}>{!ready ? <ProductGridSkeleton /> : filteredProducts.length > 0 ? <><div className="product-grid shop-product-grid">{paged.items.map((product) => <ProductCard key={product.id} product={product} onQuickView={setQuickProduct} />)}</div><Pagination page={paged.page} last={paged.last} total={filteredProducts.length} from={paged.from} to={paged.to} onChange={goToPage} /></> : <div className="shop-empty"><span className="shop-empty-icon"><Search size={26} /></span><h2>No products here yet</h2><p>Try another category or search for something else.</p><Link href="/shop" className="shop-empty-btn">View all products <ArrowRight size={16} /></Link></div>}</div></div></div></section>
     <QuickViewModal product={quickProduct} onClose={() => setQuickProduct(null)} />
   </>;
 }
