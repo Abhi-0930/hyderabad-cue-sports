@@ -445,11 +445,6 @@ export function AuthCard({
           noValidate
         >
           <h2 className="hcs-auth-heading">Log in for the best experience</h2>
-          <p className="hcs-auth-subtext">
-            {entryMode === "phone"
-              ? "Enter your mobile number to continue"
-              : "Enter your email address to continue"}
-          </p>
 
           {entryMode === "phone" ? (
             <PhoneNumberField
@@ -559,11 +554,6 @@ export function AuthCard({
               ? "Add your email to finish"
               : "Add your mobile number"}
           </h2>
-          <p className="hcs-auth-subtext">
-            {step === "needs_email"
-              ? `Signing up with ${maskedIdentifier}. Enter your email for order updates & receipts.`
-              : `Signing up with ${maskedIdentifier}. Enter your mobile number for delivery updates.`}
-          </p>
 
           {step === "needs_email" ? (
             <div className="hcs-auth-email-box">
