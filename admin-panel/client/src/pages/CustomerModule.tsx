@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, CaretLeft as ChevronLeft, CaretRight as ChevronRight, DownloadSimple as Download, EnvelopeSimple as Mail, DotsThree as MoreHorizontal, PencilSimple as Pencil, Phone, Plus, MagnifyingGlass as Search, FloppyDisk as Save } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { formatINR } from "@/data/mockData";
-import { Badge, Button, EmptyState, LoadingState, SectionCard, SelectField, SortIcon } from "@/components/admin/Primitives";
+import { Badge, Button, EmptyState, SectionCard, SelectField, SortIcon } from "@/components/admin/Primitives";
+import { TableSkeleton } from "@/components/admin/Skeletons";
 import type { AccountStatus, CustomerRecord } from "@/types/admin";
 import { API_BASE } from "@/lib/api";
 
@@ -128,7 +129,7 @@ export default function CustomerModule() {
           </div>
         </div>
         {loading ? (
-          <LoadingState label="Loading registered customers from database..." />
+          <TableSkeleton rows={8} cols={6} />
         ) : (
           <>
             <div className="responsive-table">
