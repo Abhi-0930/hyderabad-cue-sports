@@ -13,6 +13,7 @@ import {
   Trash,
   X,
 } from "@phosphor-icons/react";
+import { SelectField } from "@/components/admin/Primitives";
 import { FormSkeleton, Sk } from "@/components/admin/Skeletons";
 import { adminFetch } from "@/lib/api";
 
@@ -390,14 +391,15 @@ function BannerEditor({ banner, themes, onClose, onSaved }: { banner: Banner; th
           <fieldset className="ax-fieldset">
             <legend>Colours</legend>
             {themes.length > 1 && (
-              <label className="ax-field">
+              <div className="ax-field">
                 <span className="ax-label">Colour theme</span>
-                <select className="ax-input" value={form.theme} onChange={(e) => set("theme", e.target.value)}>
-                  {themes.map((t) => (
-                    <option key={t} value={t}>{THEME_INFO[t]?.label ?? t}</option>
-                  ))}
-                </select>
-              </label>
+                <SelectField
+                  ariaLabel="Colour theme"
+                  value={form.theme}
+                  onChange={(v) => set("theme", v)}
+                  options={themes.map((t) => ({ value: t, label: THEME_INFO[t]?.label ?? t }))}
+                />
+              </div>
             )}
             <div className="ax-field">
               <span className="ax-label">
