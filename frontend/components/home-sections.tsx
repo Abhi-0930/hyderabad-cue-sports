@@ -137,7 +137,6 @@ export function ConsultationPanel() {
       <div className="home-consult-panel">
         <div className="home-consult-copy">
           <h2>Not sure which table fits your room?</h2>
-          <p>Share your room size on WhatsApp and we’ll suggest the right table, cloth and lighting. It's free.</p>
           <div className="home-consult-actions">
             <a
               className="home-consult-whatsapp"
@@ -169,7 +168,6 @@ export function ConsultationPanel() {
               </li>
             ))}
           </ul>
-          <small>Approximate minimum room size for comfortable cueing.</small>
         </div>
       </div>
     </section>
@@ -196,7 +194,6 @@ export function NewsletterSignup() {
       <div className="home-newsletter-panel">
         <div className="home-newsletter-copy">
           <h2>Get new arrivals &amp; offers first</h2>
-          <p>Occasional updates on new tables, cues and accessories. Unsubscribe anytime.</p>
         </div>
         {subscribed ? (
           <div className="home-newsletter-done" role="status">
