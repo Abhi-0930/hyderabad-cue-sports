@@ -85,7 +85,6 @@ function CallbackDialog({ onClose, interest }: { onClose: () => void; interest?:
         ) : (
           <form onSubmit={submit} noValidate>
             <h2>Request a call back</h2>
-            <p className="cb-sub">Tell us a little about your room and we'll call you with the right table, cloth and lighting. Free, no obligation.</p>
             <label className="cb-field">
               <span>Your name</span>
               <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
