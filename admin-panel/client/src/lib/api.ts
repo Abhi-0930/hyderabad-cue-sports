@@ -19,3 +19,20 @@ export function getApiBaseUrl(): string {
 }
 
 export const API_BASE = getApiBaseUrl();
+
+/**
+ * Fetch for signed-in admin requests: sends the session cookie and, when the
+ * login returned one, the bearer token kept in localStorage.
+ */
+export async function adminFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  const headers = new Headers(init.headers);
+  if (init.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+  try {
+    const saved = localStorage.getItem("hcs_admin_user");
+    const token = saved ? (JSON.parse(saved) as { token?: string }).token : undefined;
+    if (token && !headers.has("Authorization")) headers.set("Authorization", `Bearer ${token}`);
+  } catch {
+    /* no saved session */
+  }
+  return fetch(`${API_BASE}${path}`, { ...init, headers, credentials: "include" });
+}
