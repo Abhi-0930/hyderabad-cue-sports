@@ -408,6 +408,7 @@ async function adminRoutes(fastify) {
 
   // GET /api/admin/products - List all products with admin metadata
   fastify.get("/products", async (request, reply) => {
+    if (!requireAdmin(request, reply)) return reply;
     try {
       const { rows } = await db.query(`
         SELECT * FROM public.products
