@@ -18,6 +18,7 @@ import {
   WhatsappLogo,
   X,
 } from "@phosphor-icons/react";
+import { SelectField } from "@/components/admin/Primitives";
 import { DashboardSkeleton, DrawerSkeleton, ListSkeleton, TableSkeleton } from "@/components/admin/Skeletons";
 import { adminFetch } from "@/lib/api";
 import { PageHeader } from "@/pages/StorefrontModule";
@@ -249,7 +250,7 @@ function Metric({ icon, label, value, note, tone, onClick }: { icon: React.React
 function OrderTable({ orders, onOpen }: { orders: Order[]; onOpen: (o: Order) => void }) {
   return (
     <div className="ax-table-wrap">
-      <table className="ax-table">
+      <table className="ax-table ax-table-orders">
         <thead>
           <tr>
             <th>Order</th>
@@ -264,13 +265,13 @@ function OrderTable({ orders, onOpen }: { orders: Order[]; onOpen: (o: Order) =>
         <tbody>
           {orders.map((o) => (
             <tr key={o.id} onClick={() => onOpen(o)} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && onOpen(o)}>
-              <td><strong className="ax-mono">{o.orderNumber}</strong></td>
-              <td>{o.customerName}</td>
-              <td className="ax-muted">{when(o.createdAt)}</td>
-              <td>{o.itemCount}</td>
-              <td className="is-num"><strong>{inr(o.total)}</strong></td>
-              <td><PayTag status={o.paymentStatus} /></td>
-              <td><StatusTag status={o.orderStatus} /></td>
+              <td className="c-num"><strong className="ax-mono">{o.orderNumber}</strong></td>
+              <td className="c-cust">{o.customerName}</td>
+              <td className="ax-muted c-date">{when(o.createdAt)}</td>
+              <td className="c-items"><span className="ax-m-only">Items </span>{o.itemCount}</td>
+              <td className="is-num c-total"><strong>{inr(o.total)}</strong></td>
+              <td className="c-pay"><PayTag status={o.paymentStatus} /></td>
+              <td className="c-status"><StatusTag status={o.orderStatus} /></td>
             </tr>
           ))}
         </tbody>
@@ -454,11 +455,13 @@ function OrderDrawer({ id, onClose, onChanged }: { id: string; onClose: () => vo
                 <legend>Payment</legend>
                 <div className="ax-field">
                   <span className="ax-label">Payment status</span>
-                  <select className="ax-input" value={o.paymentStatus} disabled={!!busy} onChange={(e) => patch({ paymentStatus: e.target.value }, "Payment status updated")}>
-                    {(["pending", "paid", "failed", "refunded"] as PaymentStatus[]).map((p) => (
-                      <option key={p} value={p}>{PAYMENT_LABEL[p]}</option>
-                    ))}
-                  </select>
+                  <SelectField
+                    ariaLabel="Payment status"
+                    value={o.paymentStatus}
+                    disabled={!!busy}
+                    onChange={(v) => patch({ paymentStatus: v }, "Payment status updated")}
+                    options={(["pending", "paid", "failed", "refunded"] as PaymentStatus[]).map((p) => ({ value: p, label: PAYMENT_LABEL[p] }))}
+                  />
                   <span className="ax-hint">Online payment isn't connected yet: mark orders as Paid when you receive the money.</span>
                 </div>
               </fieldset>
@@ -605,7 +608,7 @@ export function InventoryPage() {
           <StateCard error={error} onRetry={reload} shape="table" />
         ) : (
           <div className="ax-table-wrap">
-            <table className="ax-table">
+            <table className="ax-table ax-table-stock">
               <thead>
                 <tr>
                   <th>Product</th>
@@ -630,10 +633,10 @@ export function InventoryPage() {
                           </span>
                         </span>
                       </td>
-                      <td>
+                      <td data-label="Shop shows">
                         <span className={`ax-tag ${p.status === "Out of stock" ? "is-cancelled" : p.status === "Low stock" ? "is-placed" : p.status === "Made to order" ? "is-shipped" : "is-delivered"}`}>{p.status}</span>
                       </td>
-                      <td>
+                      <td data-label="Made to order">
                         <button
                           type="button"
                           role="switch"
@@ -646,7 +649,7 @@ export function InventoryPage() {
                           <span />
                         </button>
                       </td>
-                      <td>
+                      <td data-label="In stock">
                         <span className="ax-stock-edit">
                           <input
                             className="ax-input"
@@ -753,11 +756,13 @@ export function EnquiriesPage() {
                   <a className="ax-icon-btn" href={`https://wa.me/${e.phone.replace(/\D/g, "").replace(/^(?!91)/, "91")}`} target="_blank" rel="noopener noreferrer" aria-label="Message on WhatsApp" title="WhatsApp">
                     <WhatsappLogo size={18} />
                   </a>
-                  <select className="ax-input ax-select-sm" value={e.status} onChange={(ev) => setStatus(e, ev.target.value as Enquiry["status"])} aria-label={`Status for ${e.fullName}`}>
-                    {Object.entries(ENQ_LABEL).map(([k, label]) => (
-                      <option key={k} value={k}>{label}</option>
-                    ))}
-                  </select>
+                  <SelectField
+                    className="ax-select-sm"
+                    ariaLabel={`Status for ${e.fullName}`}
+                    value={e.status}
+                    onChange={(v) => setStatus(e, v as Enquiry["status"])}
+                    options={Object.entries(ENQ_LABEL).map(([k, label]) => ({ value: k, label }))}
+                  />
                 </div>
               </li>
             ))}
