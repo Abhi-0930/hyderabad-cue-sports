@@ -1469,7 +1469,7 @@ export function QuickViewModal({ product, onClose }: { product: Product | null; 
 }
 
 export function SectionHeading({ eyebrow, title, description, action }: { eyebrow: string; title: string; description?: string; action?: React.ReactNode }) {
-  return <div className="section-heading"><div><span className="eyebrow">{eyebrow}</span><h2>{title}</h2>{description && <p>{description}</p>}</div>{action}</div>;
+  return <div className="section-heading"><div><span className="eyebrow">{eyebrow}</span><h2>{title}</h2></div>{action}</div>;
 }
 
 export function ArrowLink({ href, children }: { href: string; children: React.ReactNode }) {
