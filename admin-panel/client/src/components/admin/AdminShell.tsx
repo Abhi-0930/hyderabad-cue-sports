@@ -3,6 +3,8 @@ import {
   ArrowSquareOut,
   CaretDown,
   ChatCircleText,
+  DotsThreeCircle,
+  House,
   ImagesSquare,
   List,
   Package,
@@ -50,7 +52,14 @@ const NAV_GROUPS: { title: string; items: NavEntry[] }[] = [
   },
 ];
 
-const ALL_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
+/* Phone bottom bar: the four screens used daily, the rest sit under "More". */
+const TABS: { key: NavKey; label: string; icon: Icon }[] = [
+  { key: "dashboard", label: "Home", icon: House },
+  { key: "orders", label: "Orders", icon: ShoppingBagOpen },
+  { key: "products", label: "Products", icon: Package },
+  { key: "enquiries", label: "Enquiries", icon: ChatCircleText },
+];
+const TAB_KEYS = TABS.map((t) => t.key);
 const STORE_URL = (import.meta as { env?: Record<string, string> }).env?.VITE_STORE_URL || "http://localhost:3003";
 
 export function AdminShell({
@@ -73,8 +82,17 @@ export function AdminShell({
 
   const name = adminUser?.fullName || "Administrator";
   const initials = name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "AD";
-  const current = ALL_ITEMS.find((i) => i.key === active) ?? ALL_ITEMS[0];
-  const group = NAV_GROUPS.find((g) => g.items.some((i) => i.key === active))?.title ?? "Overview";
+  const firstName = adminUser?.fullName?.split(/\s+/)[0] || "";
+  const hour = new Date().getHours();
+  const greeting = `${hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening"}${firstName ? `, ${firstName}` : ""}`;
+  const today = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
+  const inTabs = TAB_KEYS.includes(active);
+
+  const go = (key: NavKey) => {
+    onNavigate(key);
+    setMobileOpen(false);
+    window.scrollTo({ top: 0 });
+  };
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -118,10 +136,7 @@ export function AdminShell({
                     className={`ax-nav-item ${isActive ? "is-active" : ""}`}
                     aria-current={isActive ? "page" : undefined}
                     title={collapsed ? item.label : undefined}
-                    onClick={() => {
-                      onNavigate(item.key);
-                      setMobileOpen(false);
-                    }}
+                    onClick={() => go(item.key)}
                   >
                     <Ico size={20} weight={isActive ? "fill" : "regular"} />
                     <span>{item.label}</span>
@@ -152,9 +167,13 @@ export function AdminShell({
           <button type="button" className="ax-icon-btn ax-mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Open menu">
             <List size={22} />
           </button>
-          <div className="ax-page-title">
-            <span>{group}</span>
-            <strong>{current.label}</strong>
+          <div className="ax-greeting">
+            <strong>{greeting}</strong>
+            <span>{today}</span>
+          </div>
+          <div className="ax-topbar-brand">
+            <span className="ax-brand-mark" aria-hidden="true">HCS</span>
+            <strong>Store admin</strong>
           </div>
           <div className="ax-topbar-actions">
             <a className="ax-ghost-btn" href={STORE_URL} target="_blank" rel="noopener noreferrer">
@@ -182,6 +201,23 @@ export function AdminShell({
         </header>
         <main className="ax-content">{children}</main>
       </div>
+
+      <nav className="ax-bnav" aria-label="Quick navigation">
+        {TABS.map((t) => {
+          const Ico = t.icon;
+          const on = t.key === active;
+          return (
+            <button key={t.key} type="button" className={`ax-bnav-item ${on ? "is-active" : ""}`} aria-current={on ? "page" : undefined} onClick={() => go(t.key)}>
+              <Ico size={22} weight={on ? "fill" : "regular"} />
+              <span>{t.label}</span>
+            </button>
+          );
+        })}
+        <button type="button" className={`ax-bnav-item ${!inTabs || mobileOpen ? "is-active" : ""}`} onClick={() => setMobileOpen(true)} aria-label="More sections">
+          <DotsThreeCircle size={22} weight={!inTabs || mobileOpen ? "fill" : "regular"} />
+          <span>More</span>
+        </button>
+      </nav>
 
       {mobileOpen && <button type="button" className="ax-scrim" onClick={() => setMobileOpen(false)} aria-label="Close menu" />}
     </div>
