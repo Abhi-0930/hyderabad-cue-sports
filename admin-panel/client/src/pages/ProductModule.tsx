@@ -635,6 +635,28 @@ function makeDraft(): ProductRecord {
   };
 }
 
+function ImageTagSelect() {
+  const [tag, setTag] = useState("Hero");
+  return (
+    <SelectField
+      className="media-tag-select table-select-compact"
+      ariaLabel="Photo type"
+      value={tag}
+      onChange={(v) => {
+        setTag(v);
+        toast.success(`Tagged as ${v}`);
+      }}
+      options={[
+        { value: "Hero", label: "Hero (Cover)" },
+        { value: "Detail / Macro", label: "Detail / Macro" },
+        { value: "Lifestyle", label: "Lifestyle (Room)" },
+        { value: "Dimension Diagram", label: "Dimension Diagram" },
+        { value: "360° Spin", label: "360° Spin" },
+      ]}
+    />
+  );
+}
+
 export default function ProductModule({
   products,
   setProducts,
@@ -920,7 +942,7 @@ export default function ProductModule({
             <tbody>
               {paged.map((product) => (
                 <tr key={product.id}>
-                  <td>
+                  <td className="p-check">
                     <Checkbox
                       checked={selected.includes(product.id)}
                       onChange={() =>
@@ -932,7 +954,7 @@ export default function ProductModule({
                       }
                     />
                   </td>
-                  <td>
+                  <td className="p-name">
                     <button
                       className="product-cell product-link"
                       onClick={() => setView({ mode: "details", productId: product.id })}
@@ -948,21 +970,21 @@ export default function ProductModule({
                       </span>
                     </button>
                   </td>
-                  <td className="muted-cell">{product.sku}</td>
-                  <td>
+                  <td className="muted-cell p-sku" data-label="SKU">{product.sku}</td>
+                  <td className="p-cat" data-label="Category">
                     {product.category}
                     <small className="table-subtext">{product.subcategory}</small>
                   </td>
-                  <td>
+                  <td className="p-price" data-label="Price">
                     <strong>{formatINR(product.salePrice || product.price)}</strong>
                     {product.salePrice > 0 && product.salePrice < product.price && (
                       <small className="sale-price">{formatINR(product.price)}</small>
                     )}
                   </td>
-                  <td className={product.inventory <= product.lowStockThreshold ? "inventory-low" : ""}>
+                  <td className={`p-stock ${product.inventory <= product.lowStockThreshold ? "inventory-low" : ""}`} data-label="Stock">
                     {product.inventory} units
                   </td>
-                  <td>
+                  <td className="p-status" data-label="Status">
                     <div className="publication-cell">
                       <StatusBadge status={product.status} />
                       <span
@@ -974,7 +996,7 @@ export default function ProductModule({
                       </span>
                     </div>
                   </td>
-                  <td>
+                  <td className="p-actions">
                     <div className="row-actions">
                       <button
                         className="row-action"
@@ -1124,8 +1146,8 @@ function ProductDetails({
         </SectionCard>
         <SectionCard title="Specifications">
           <div className="spec-list">
-            {Object.entries(product.specs || {}).map(([key, value]) => (
-              <div key={key}>
+            {specRows(product.specs).map(([key, value], i) => (
+              <div key={`${key}-${i}`}>
                 <span>{key}</span>
                 <strong>{value || "Not specified"}</strong>
               </div>
@@ -1150,6 +1172,23 @@ function ProductDetails({
       </div>
     </div>
   );
+}
+
+/* Specs may be saved as { name: value } or as a list of { label, value } */
+function specRows(specs: unknown): [string, string][] {
+  if (!specs) return [];
+  if (Array.isArray(specs)) {
+    return specs
+      .filter((row) => row && typeof row === "object")
+      .map((row) => [String((row as { label?: unknown }).label ?? ""), String((row as { value?: unknown }).value ?? "")]);
+  }
+  if (typeof specs === "object") {
+    return Object.entries(specs as Record<string, unknown>).map(([k, v]) => [
+      k,
+      v && typeof v === "object" ? String((v as { value?: unknown }).value ?? "") : String(v ?? ""),
+    ]);
+  }
+  return [];
 }
 
 function Fact({ label, value }: { label: string; value: string }) {
@@ -1189,7 +1228,10 @@ function ProductForm({
   onBack: () => void;
   onSave: (product: ProductRecord) => void;
 }) {
-  const [form, setForm] = useState<ProductRecord>(() => (product ? { ...product } : makeDraft()));
+  // Older products from the database may have no country saved; the field shows India, so use it
+  const [form, setForm] = useState<ProductRecord>(() =>
+    product ? { ...product, countryOfOrigin: product.countryOfOrigin?.trim() || "India" } : makeDraft()
+  );
   const [currentStep, setCurrentStep] = useState<StepNumber>(1);
   const [completedSteps, setCompletedSteps] = useState<Set<StepNumber>>(() => {
     if (product) {
@@ -2564,21 +2606,20 @@ function ProductForm({
                               />
                             </td>
                             <td>
-                              <select
+                              <SelectField
+                                className="table-select-compact"
+                                ariaLabel="Variant availability"
                                 value={v.availability}
-                                onChange={(e) => {
+                                onChange={(val) => {
                                   const updated = (form.variants || []).map((item) =>
                                     item.id === v.id
-                                      ? { ...item, availability: e.target.value as ProductVariant["availability"] }
+                                      ? { ...item, availability: val as ProductVariant["availability"] }
                                       : item
                                   );
                                   set("variants", updated);
                                 }}
-                              >
-                                <option value="In stock">In stock</option>
-                                <option value="Out of stock">Out of stock</option>
-                                <option value="Pre-order">Pre-order</option>
-                              </select>
+                                options={["In stock", "Out of stock", "Pre-order"]}
+                              />
                             </td>
                             <td>
                               <button
@@ -2739,10 +2780,11 @@ function ProductForm({
                 <div className="hsn-inputs-grid">
                   <div className="form-field">
                     <span className="form-label">Select HSN Code</span>
-                    <select
+                    <SelectField
+                      ariaLabel="HSN code"
                       value={form.hsnCode || "9504 20 00"}
-                      onChange={(e) => {
-                        const code = e.target.value;
+                      options={hsnMasterTable.map((h) => ({ value: h.code, label: `${h.code} - ${h.desc} (${h.gstRate}% GST)` }))}
+                      onChange={(code) => {
                         const match = hsnMasterTable.find((h) => h.code === code);
                         set("hsnCode", code);
                         if (match) {
@@ -2750,13 +2792,7 @@ function ProductForm({
                           set("tax", `GST ${match.gstRate}%` as ProductRecord["tax"]);
                         }
                       }}
-                    >
-                      {hsnMasterTable.map((h) => (
-                        <option key={h.code} value={h.code}>
-                          {h.code} - {h.desc} ({h.gstRate}% GST)
-                        </option>
-                      ))}
-                    </select>
+                    />
                   </div>
 
                   <Field
@@ -2923,15 +2959,13 @@ function ProductForm({
                 <div className="rich-editor-shell">
                   <div className="rich-editor-toolbar">
                     <div className="toolbar-group">
-                      <select
-                        className="editor-format-select"
+                      <SelectField
+                        className="editor-format-select table-select-compact"
+                        ariaLabel="Text style"
                         value={editorFormat}
-                        onChange={(e) => handleFormatChange(e.target.value)}
-                      >
-                        <option value="Normal text">Normal text</option>
-                        <option value="Heading 2">Heading 2</option>
-                        <option value="Heading 3">Heading 3</option>
-                      </select>
+                        onChange={(val) => handleFormatChange(val)}
+                        options={["Normal text", "Heading 2", "Heading 3"]}
+                      />
                     </div>
                     <div className="toolbar-divider" />
                     <div className="toolbar-group">
@@ -3053,16 +3087,7 @@ function ProductForm({
                     <div key={index} className="gallery-thumbnail-card">
                       <img src={imgUrl} alt={`Product ${index + 1}`} />
                       <div className="thumb-actions">
-                        <select
-                          className="media-tag-select"
-                          onChange={(e) => toast.success(`Tagged as ${e.target.value}`)}
-                        >
-                          <option value="Hero">Hero (Cover)</option>
-                          <option value="Detail / Macro">Detail / Macro</option>
-                          <option value="Lifestyle">Lifestyle (Room)</option>
-                          <option value="Dimension Diagram">Dimension Diagram</option>
-                          <option value="360° Spin">360° Spin</option>
-                        </select>
+                        <ImageTagSelect />
                         <button
                           type="button"
                           className="remove-img-btn"
