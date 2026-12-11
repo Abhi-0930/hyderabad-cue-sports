@@ -18,7 +18,7 @@ import {
   WhatsappLogo,
   X,
 } from "@phosphor-icons/react";
-import { SelectField } from "@/components/admin/Primitives";
+import { Pager, pageSlice, SelectField } from "@/components/admin/Primitives";
 import { DashboardSkeleton, DrawerSkeleton, ListSkeleton, TableSkeleton } from "@/components/admin/Skeletons";
 import { adminFetch } from "@/lib/api";
 import { PageHeader } from "@/pages/StorefrontModule";
@@ -156,7 +156,6 @@ export function DashboardPage({ onOpen }: { onOpen: (key: "orders" | "inventory"
     <div className="ax-page">
       <PageHeader
         title="Dashboard"
-        subtitle="How the store is doing, from real orders."
         actions={<button type="button" className="ax-btn ax-btn-ghost" onClick={reload}><ArrowClockwise size={16} /> Refresh</button>}
       />
       {!s ? (
@@ -176,7 +175,7 @@ export function DashboardPage({ onOpen }: { onOpen: (key: "orders" | "inventory"
               <header className="ax-card-head">
                 <div>
                   <h2>Sales, last 30 days</h2>
-                  <p>{inr(s.last30.revenue)} from {s.last30.orders} orders (cancelled orders not counted)</p>
+                  <p>{inr(s.last30.revenue)} · {s.last30.orders} orders</p>
                 </div>
               </header>
               <div className="ax-chart" role="img" aria-label={`Daily sales for the last 30 days, highest ${inr(max)}`}>
@@ -194,7 +193,6 @@ export function DashboardPage({ onOpen }: { onOpen: (key: "orders" | "inventory"
               <header className="ax-card-head">
                 <div>
                   <h2>Low stock</h2>
-                  <p>Products with 3 or fewer left</p>
                 </div>
                 <button type="button" className="ax-btn ax-btn-soft" onClick={() => onOpen("inventory")}>Inventory</button>
               </header>
@@ -218,7 +216,6 @@ export function DashboardPage({ onOpen }: { onOpen: (key: "orders" | "inventory"
             <header className="ax-card-head">
               <div>
                 <h2>Recent orders</h2>
-                <p>The latest orders from the website</p>
               </div>
               <button type="button" className="ax-btn ax-btn-soft" onClick={() => onOpen("orders")}>All orders</button>
             </header>
@@ -311,7 +308,6 @@ export function OrdersPage() {
     <div className="ax-page">
       <PageHeader
         title="Orders"
-        subtitle="Every order placed on the website. Move orders along as you confirm, pack and ship them; customers see the status in My orders."
         actions={<button type="button" className="ax-btn ax-btn-ghost" onClick={reload}><ArrowClockwise size={16} /> Refresh</button>}
       />
 
@@ -563,11 +559,14 @@ export function InventoryPage() {
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [filter, setFilter] = useState<"all" | "low">("all");
+  const [page, setPage] = useState(1);
 
-  const rows = useMemo(() => {
+  const allRows = useMemo(() => {
     const list = data?.data ?? [];
     return filter === "low" ? list.filter((p) => p.status !== "Made to order" && p.inventory <= 3) : list;
   }, [data, filter]);
+  const pageInfo = pageSlice(allRows, page, 10);
+  const rows = pageInfo.items;
 
   const save = async (p: StockRow, body: Record<string, unknown>, label: string) => {
     setBusy(p.id);
@@ -590,16 +589,15 @@ export function InventoryPage() {
     <div className="ax-page">
       <PageHeader
         title="Inventory"
-        subtitle="Stock for every product. The shop shows In stock, Low stock (3 or fewer) or Out of stock automatically, and orders reduce stock as they're placed."
         actions={<button type="button" className="ax-btn ax-btn-ghost" onClick={reload}><ArrowClockwise size={16} /> Refresh</button>}
       />
       <section className="ax-card ax-card-flush">
         <div className="ax-toolbar">
           <div className="ax-tabs" role="tablist" aria-label="Filter">
-            <button type="button" role="tab" aria-selected={filter === "all"} className={`ax-tab ${filter === "all" ? "is-active" : ""}`} onClick={() => setFilter("all")}>
+            <button type="button" role="tab" aria-selected={filter === "all"} className={`ax-tab ${filter === "all" ? "is-active" : ""}`} onClick={() => { setFilter("all"); setPage(1); }}>
               All products <span>{data?.data.length ?? 0}</span>
             </button>
-            <button type="button" role="tab" aria-selected={filter === "low"} className={`ax-tab ${filter === "low" ? "is-active" : ""}`} onClick={() => setFilter("low")}>
+            <button type="button" role="tab" aria-selected={filter === "low"} className={`ax-tab ${filter === "low" ? "is-active" : ""}`} onClick={() => { setFilter("low"); setPage(1); }}>
               Low or out <span className={lowCount ? "is-warn" : ""}>{lowCount}</span>
             </button>
           </div>
@@ -675,6 +673,7 @@ export function InventoryPage() {
               </tbody>
             </table>
             {rows.length === 0 && <div className="ax-empty"><strong>Nothing is low on stock</strong></div>}
+            <Pager page={pageInfo.page} last={pageInfo.last} total={allRows.length} from={pageInfo.from} to={pageInfo.to} onChange={(n) => { setPage(n); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
           </div>
         )}
       </section>
@@ -717,7 +716,6 @@ export function EnquiriesPage() {
     <div className="ax-page">
       <PageHeader
         title="Enquiries"
-        subtitle="Call-back requests from the website's “Request a call back” form."
         actions={<button type="button" className="ax-btn ax-btn-ghost" onClick={reload}><ArrowClockwise size={16} /> Refresh</button>}
       />
       <section className="ax-card ax-card-flush">
