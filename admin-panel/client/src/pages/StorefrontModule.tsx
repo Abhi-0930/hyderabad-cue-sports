@@ -191,7 +191,6 @@ export function BannersPage() {
     <div className="ax-page">
       <PageHeader
         title="Banners"
-        subtitle="Change the homepage banners: text, button, picture and colours. Changes appear on the website within a minute."
       />
 
       {(["hero", "promo", "statement"] as Placement[]).map((placement) => (
@@ -199,7 +198,6 @@ export function BannersPage() {
           <header className="ax-card-head">
             <div>
               <h2>{PLACEMENT_INFO[placement].title}</h2>
-              <p>{PLACEMENT_INFO[placement].hint}</p>
             </div>
             {placement === "promo" && (
               <button type="button" className="ax-btn ax-btn-primary" onClick={() => setEditing(newPromo())}>
@@ -500,7 +498,6 @@ export function HomepageLayoutPage() {
     <div className="ax-page">
       <PageHeader
         title="Homepage layout"
-        subtitle="Choose the order of the homepage sections and which ones to show. Content inside each section stays the same."
         actions={
           <>
             <button type="button" className="ax-btn ax-btn-ghost" onClick={() => setItems((data.sections ?? []).map((s) => ({ key: s.key, visible: true })))}>
@@ -551,12 +548,11 @@ export function HomepageLayoutPage() {
 
 /* ---------------- Small building blocks ---------------- */
 
-export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: React.ReactNode }) {
+export function PageHeader({ title, actions }: { title: string; actions?: React.ReactNode }) {
   return (
     <div className="ax-page-head">
       <div>
         <h1>{title}</h1>
-        {subtitle && <p>{subtitle}</p>}
       </div>
       {actions && <div className="ax-page-actions">{actions}</div>}
     </div>
