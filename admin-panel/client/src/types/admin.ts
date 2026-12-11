@@ -1,4 +1,4 @@
-export type NavKey = "dashboard" | "orders" | "products" | "customers" | "categories" | "inventory" | "cms";
+export type NavKey = "dashboard" | "orders" | "enquiries" | "products" | "customers" | "inventory" | "banners" | "layout";
 
 export type OrderStatus = "Paid" | "Pending" | "Fulfilled" | "Cancelled";
 export type InventoryStatus = "In stock" | "Low stock" | "Out of stock";
