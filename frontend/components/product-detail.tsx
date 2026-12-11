@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { SealCheck as BadgeCheck, Package as Box, CalendarCheck as CalendarClock, CaretLeft as ChevronLeft, CaretRight as ChevronRight, MapPin, ChatCircleDots as MessageCircle, Minus, Plus, ShieldCheck, ShoppingCartSimple as ShoppingCart, Sparkle as Sparkles, Star, Truck, Wrench, Lightning as Zap } from "@phosphor-icons/react";
+import { SealCheck as BadgeCheck, Package as Box, CalendarCheck as CalendarClock, CaretLeft as ChevronLeft, CaretRight as ChevronRight, MapPin, ChatCircleDots as MessageCircle, Minus, Plus, ShieldCheck, ShoppingCartSimple as ShoppingCart, Drop, Star, Truck, Wrench, Lightning as Zap } from "@phosphor-icons/react";
 import { formatInr, Product, products } from "@/lib/products";
 import { getProductReviews, summarizeReviews } from "@/lib/reviews";
 import { buildLoginUrl, buildProductUrl } from "@/lib/url";
@@ -208,11 +208,14 @@ export function ProductDetailView({ product }: { product: Product }) {
     [product],
   );
 
+  const soldOut = product.availability === "Out of stock";
   const stock = product.availability === "In stock"
     ? { cls: "in", label: "In stock" }
     : product.availability === "Low stock"
       ? { cls: "low", label: "Only a few left" }
-      : { cls: "order", label: "Made to order" };
+      : soldOut
+        ? { cls: "out", label: "Out of stock" }
+        : { cls: "order", label: "Made to order" };
 
   return (
     <div className="pd-page">
@@ -268,10 +271,10 @@ export function ProductDetailView({ product }: { product: Product }) {
               <span aria-live="polite">{quantity}</span>
               <button type="button" onClick={() => setQuantity((q) => Math.min(10, q + 1))} aria-label="Increase quantity"><Plus size={16} /></button>
             </div>
-            <button type="button" className="pd-add" onClick={() => addToCart(product, quantity, false)}>
+            <button type="button" className="pd-add" onClick={() => addToCart(product, quantity, false)} disabled={soldOut}>
               <ShoppingCart size={18} /> Add to cart
             </button>
-            <button type="button" className="pd-buy-now" onClick={buyNow}>
+            <button type="button" className="pd-buy-now" onClick={buyNow} disabled={soldOut}>
               <Zap size={18} /> Buy now
             </button>
           </div>
@@ -332,7 +335,7 @@ export function ProductDetailView({ product }: { product: Product }) {
           )}
           {content.care.length > 0 && (
             <div className="pd-extra-card">
-              <h3><Sparkles size={18} aria-hidden="true" /> Care</h3>
+              <h3><Drop size={18} aria-hidden="true" /> Care</h3>
               <ul>{content.care.map((x) => <li key={x}>{x}</li>)}</ul>
             </div>
           )}
