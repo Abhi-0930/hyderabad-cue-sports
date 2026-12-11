@@ -4515,3 +4515,31 @@ select.ax-input { appearance: none; padding-right: 36px; background-image: url("
 .ax-app .ax-main .ax-drawer-head h2 { font-weight: 600 !important; }
 .ax-app .ax-main :is(.ax-metric-label, .ax-metric-note) { font-weight: 400 !important; }
 .ax-avatar, .ax-brand-mark, .product-swatch, .table-avatar { font-weight: 600 !important; }
+
+/* ---------- List pagination ---------- */
+.ax-pager { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; padding: 12px 18px; border-top: 1px solid var(--ax-line-2); background: #fff; }
+.ax-pager-count { color: var(--ax-muted); font-size: 13px; }
+.ax-pager-controls { display: flex; align-items: center; gap: 6px; }
+.ax-pager-pages { display: flex; align-items: center; gap: 4px; }
+.ax-pager-btn { display: inline-grid; place-items: center; min-width: 34px; height: 34px; padding: 0 8px; border: 1px solid var(--ax-line); border-radius: 8px; background: #fff; color: var(--ax-text); font: inherit; font-size: 13px; transition: border-color .15s, background .15s, color .15s; }
+.ax-pager-btn:hover:not(:disabled):not(.is-current) { border-color: var(--ax-forest); color: var(--ax-forest); }
+.ax-pager-btn.is-current { border-color: var(--ax-forest); background: var(--ax-forest); color: #fff; cursor: default; }
+.ax-pager-btn:disabled { opacity: .4; cursor: not-allowed; }
+.ax-pager-btn:focus-visible { outline: 2px solid var(--ax-gold); outline-offset: 2px; }
+.ax-pager-gap { min-width: 18px; color: var(--ax-faint); text-align: center; }
+.ax-pager-compact { display: none; color: var(--ax-text); font-size: 13px; white-space: nowrap; }
+@media (max-width: 640px) {
+  .ax-pager { flex-direction: column; align-items: stretch; padding: 12px; }
+  .ax-pager-count { text-align: center; font-size: 12.5px; }
+  .ax-pager-controls { justify-content: space-between; }
+  .ax-pager-pages { display: none; }
+  .ax-pager-compact { display: inline; }
+  .ax-pager-btn { min-width: 42px; height: 40px; }
+}
+
+/* Calm hover: nothing lifts, slides or gains a shadow; hover only changes colour/border. */
+.ui-button-primary:hover:not(#_), .back-arrow-btn:hover:not(#_), .back-arrow-btn:focus:not(#_),
+.wizard-back-arrow-btn:hover:not(#_), .wizard-back-arrow-btn:focus:not(#_), .wizard-back-btn:hover:not(#_),
+.wizard-next-btn:hover:not(#_), .publish-product-btn:hover:not(#_), .pill-card:hover:not(#_),
+.ax-metric.is-link:hover:not(#_) { transform: none; }
+.ax-banner-card:hover:not(#_), .admin-login-btn:hover:not(:disabled):not(#_) { box-shadow: none; }
