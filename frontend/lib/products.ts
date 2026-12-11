@@ -12,7 +12,7 @@ export type Product = {
   image: string;
   gallery?: string[];
   badge?: string;
-  availability: "In stock" | "Made to order" | "Low stock";
+  availability: "In stock" | "Made to order" | "Low stock" | "Out of stock";
   description: string;
   details: string[];
   specs: { label: string; value: string }[];
@@ -122,8 +122,8 @@ export const products: Product[] = [
     gallery: ["/images/snooker-collection.jpg", "/images/snooker-detail.jpg", "/images/snooker-room.jpg"],
     badge: "Featured",
     availability: "Made to order",
-    description: "A considered centrepiece for serious practice rooms, clubs and private collections. This illustrative demo product pairs classic proportions with a calm, architectural presence.",
-    details: ["Illustrative catalogue item for client review", "Available in a choice of sample finish directions", "Delivery and installation pricing to be confirmed"],
+    description: "A full-size 12 ft table with a slate bed and a classic turned-leg frame. Built for home games rooms and clubs that want the proper size table for practice.",
+    details: ["12 ft x 6 ft playing size", "Slate bed, levelled on site", "Choice of wood finish and cloth colour", "We confirm delivery and installation charges for your city before you pay"],
     specs: [
       { label: "Playing size", value: "12 FT" },
       { label: "Product type", value: "Full-size snooker table" },
@@ -143,8 +143,8 @@ export const products: Product[] = [
     image: "/images/snooker-detail.jpg",
     badge: "New arrival",
     availability: "Made to order",
-    description: "A confident tournament-room silhouette for spaces designed around the ritual of the game. Product specifications shown are illustrative and editable.",
-    details: ["Sample product for the Hyderabad Cue Sports demo catalogue", "Room planning support can be added to the final service flow", "Final finish, cloth and delivery details to be confirmed"],
+    description: "Our heaviest 12 ft table, with a solid frame and tight pockets that suit regular competitive play. A good fit for clubs and serious home players.",
+    details: ["12 ft x 6 ft playing size", "Tournament-style tight pockets", "Needs a room of about 22 x 16 ft to play every shot", "Send us your room size and we'll check the fit"],
     specs: [
       { label: "Playing size", value: "12 FT" },
       { label: "Product type", value: "Tournament-style table" },
@@ -165,8 +165,8 @@ export const products: Product[] = [
     image: "/images/snooker-room.jpg",
     badge: "Club favourite",
     availability: "In stock",
-    description: "A versatile 10 FT footprint for home lounges, hospitality spaces and compact club settings. A polished demo placeholder awaiting the final technical catalogue.",
-    details: ["Sample product for layout and commerce testing", "Suitable for space-planning conversations", "Final material and installation specifications to be supplied"],
+    description: "A 10 ft table for rooms that can't fit a full-size one. Plenty of table for proper snooker, in a space that works for homes, cafés and smaller clubs.",
+    details: ["10 ft x 5 ft playing size", "Needs a room of about 19 x 14 ft", "Delivered and set up by our team"],
     specs: [
       { label: "Playing size", value: "10 FT" },
       { label: "Product type", value: "Club-format table" },
@@ -186,8 +186,8 @@ export const products: Product[] = [
     image: "/images/snooker-collection.jpg",
     availability: "Low stock",
     badge: "Low Stock",
-    description: "A more compact playing footprint for rooms where proportion matters. The visual and pricing are illustrative sample content for this demonstration.",
-    details: ["Demonstration product with editable content", "Room dimensions should be validated before purchase", "Delivery and installation are placeholders"],
+    description: "Our smallest snooker table, for flats and spare rooms. Still plays like a real table, just shorter, so it's good for learning and casual frames.",
+    details: ["8 ft x 4 ft playing size", "Needs a room of about 16 x 12 ft", "Measure your room before ordering, or send us the size and we'll check"],
     specs: [
       { label: "Playing size", value: "8 FT" },
       { label: "Product type", value: "Compact professional table" },
@@ -207,8 +207,8 @@ export const products: Product[] = [
     image: "/images/snooker-detail.jpg",
     availability: "In stock",
     badge: "Best Seller",
-    description: "A refined accessory placeholder with a tactile, heritage-led feel. Final cue construction details remain editable demo content.",
-    details: ["Illustrative accessory listing", "Final wood grade and tip details to be confirmed"],
+    description: "A one-piece ash cue with a straight grain and a medium weight. A sensible first good cue for players moving up from a club rack cue.",
+    details: ["Ash shaft", "Leather tip, ready to play", "Ask us about weight and length before ordering"],
     specs: [
       { label: "Product type", value: "Snooker cue" },
       { label: "Finish shown", value: "Natural ash" },
@@ -226,11 +226,11 @@ export const products: Product[] = [
     price: 8900,
     image: "/images/snooker-room.jpg",
     availability: "In stock",
-    description: "An illustrative premium ball set listing for the accessories collection. Specifications can be swapped when the final catalogue is approved.",
-    details: ["Sample accessory product", "Final composition and packaging details are placeholders"],
+    description: "A full set of snooker balls: 15 reds, 6 colours and a cue ball. Sized for standard snooker tables.",
+    details: ["22 balls in the set", "Standard 52.5 mm snooker size"],
     specs: [
       { label: "Product type", value: "Snooker ball set" },
-      { label: "Set format", value: "Standard sample set" },
+      { label: "Set format", value: "15 reds, 6 colours, cue ball" },
       { label: "Availability", value: "In stock" }
     ],
     tags: ["accessories", "balls", "in stock"]
@@ -346,9 +346,9 @@ export const products: Product[] = [
 ];
 
 export const collectionCards = [
-  { title: "8 FT Snooker Tables", eyebrow: "Compact footprint", description: "A considered scale for rooms where every inch has a point of view.", filter: "8 FT", image: "/images/snooker-collection.jpg" },
-  { title: "10 FT Snooker Tables", eyebrow: "Club format", description: "A versatile balance of presence, play and space-conscious design.", filter: "10 FT", image: "/images/snooker-room.jpg" },
-  { title: "12 FT Tournament Tables", eyebrow: "Full-size ritual", description: "A statement playing surface for the rooms built around the game.", filter: "12 FT", image: "/images/snooker-detail.jpg" }
+  { title: "8 FT Snooker Tables", eyebrow: "Compact footprint", description: "For flats and spare rooms. Needs roughly 16 x 12 ft.", filter: "8 FT", image: "/images/snooker-collection.jpg" },
+  { title: "10 FT Snooker Tables", eyebrow: "Club format", description: "The middle size, for homes, cafés and smaller clubs.", filter: "10 FT", image: "/images/snooker-room.jpg" },
+  { title: "12 FT Tournament Tables", eyebrow: "Full size", description: "Full tournament size, for clubs and big games rooms.", filter: "12 FT", image: "/images/snooker-detail.jpg" }
 ];
 
 export const accessoryCategories = [
