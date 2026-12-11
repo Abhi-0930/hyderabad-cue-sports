@@ -1,12 +1,12 @@
 import type { Customer, Order, Product } from "@/types/admin";
 
 export const products: Product[] = [
-  { id: "prod-1", name: "HCS Heritage Cue — 3/4 Joint", category: "Cues", sku: "HCS-HER-34", price: 18990, inventory: 8, status: "Low stock", accent: "#d8b66d", initials: "HC" },
+  { id: "prod-1", name: "HCS Heritage Cue, 3/4 Joint", category: "Cues", sku: "HCS-HER-34", price: 18990, inventory: 8, status: "Low stock", accent: "#d8b66d", initials: "HC" },
   { id: "prod-2", name: "Aramith Tournament Pro 57.2mm", category: "Balls", sku: "ARA-TOUR-572", price: 12490, inventory: 24, status: "In stock", accent: "#ccddd5", initials: "AP" },
   { id: "prod-3", name: "Riley Clubman 7ft Table", category: "Tables", sku: "RLY-CLB-7FT", price: 184900, inventory: 3, status: "Low stock", accent: "#c5d6c3", initials: "RC" },
   { id: "prod-4", name: "Strachan 6811 Championship Cloth", category: "Cloth", sku: "STR-6811-GRN", price: 8990, inventory: 16, status: "In stock", accent: "#8fb29e", initials: "SC" },
   { id: "prod-5", name: "Peradon Luxury Cue Case", category: "Cases", sku: "PER-LUX-2C", price: 6490, inventory: 0, status: "Out of stock", accent: "#dbbba2", initials: "PL" },
-  { id: "prod-6", name: "Master Chalk — Green (Box of 12)", category: "Chalk", sku: "MAS-GRN-12", price: 1490, inventory: 42, status: "In stock", accent: "#b6c8bd", initials: "MC" },
+  { id: "prod-6", name: "Master Chalk, Green (Box of 12)", category: "Chalk", sku: "MAS-GRN-12", price: 1490, inventory: 42, status: "In stock", accent: "#b6c8bd", initials: "MC" },
   { id: "prod-7", name: "HCS Precision Tip Tool", category: "Accessories", sku: "HCS-TIP-01", price: 990, inventory: 31, status: "In stock", accent: "#d2d7cf", initials: "PT" },
   { id: "prod-8", name: "Strachan Ironing Cloth Roller", category: "Accessories", sku: "STR-ROL-01", price: 3490, inventory: 6, status: "Low stock", accent: "#c2b98b", initials: "IR" },
 ];
