@@ -1,5 +1,6 @@
 const db = require("../db");
-const { optionalAuth } = require("../utils/auth-middleware");
+const crypto = require("crypto");
+const { optionalAuth, requireAuth } = require("../utils/auth-middleware");
 const { encryptPII } = require("../utils/crypto");
 
 /**
@@ -8,7 +9,9 @@ const { encryptPII } = require("../utils/crypto");
  */
 async function ordersRoutes(fastify) {
   // POST /api/orders - Create a new order with server-verified product pricing
-  fastify.post("/", { preHandler: optionalAuth }, async (request, reply) => {
+  // Checkout is for signed-in customers, so every order belongs to an account
+  fastify.post("/", { preHandler: requireAuth }, async (request, reply) => {
+    if (reply.sent) return reply;
     const client = await db.pool.connect();
     try {
       const {
@@ -24,12 +27,17 @@ async function ordersRoutes(fastify) {
       const resolvedEmail = customerEmail || request.customer?.email;
       const resolvedPhone = customerPhone || request.customer?.phone;
 
-      if (!customerName || !resolvedEmail || !resolvedPhone || !Array.isArray(items) || items.length === 0) {
+      // Email is optional: customers who signed up with only a phone can still order
+      if (!customerName || !resolvedPhone || !Array.isArray(items) || items.length === 0) {
         reply.status(400);
         return {
           success: false,
-          message: "Missing required order fields (customerName, email, phone, items).",
+          message: "Missing required order fields (customerName, phone, items).",
         };
+      }
+      if (!["online", "cod", "upi", "bank_transfer"].includes(paymentMethod)) {
+        reply.status(400);
+        return { success: false, message: "Unknown payment method." };
       }
 
       const productIds = items.map((item) => item.productId).filter(Boolean);
@@ -42,7 +50,7 @@ async function ordersRoutes(fastify) {
 
       // 1. Fetch authoritative prices & stock from PostgreSQL (prevents client-side price tampering)
       const productsRes = await client.query(
-        "SELECT id, name, price, image, stock_quantity FROM public.products WHERE id = ANY($1::text[]) FOR UPDATE",
+        "SELECT id, name, price, image, stock_quantity, availability FROM public.products WHERE id = ANY($1::text[]) FOR UPDATE",
         [productIds]
       );
 
@@ -67,7 +75,9 @@ async function ordersRoutes(fastify) {
           return { success: false, message: `Invalid quantity for product: ${product.name}` };
         }
 
-        if (product.stock_quantity < qty) {
+        // Made-to-order products are built after ordering, so they don't need stock
+        const madeToOrder = product.availability === "Made to order";
+        if (!madeToOrder && product.stock_quantity < qty) {
           await client.query("ROLLBACK");
           reply.status(409);
           return {
@@ -87,18 +97,22 @@ async function ordersRoutes(fastify) {
           unitPrice,
           quantity: qty,
           totalPrice: lineTotal,
+          madeToOrder,
         });
       }
 
-      const orderNumber = `HCS-${Date.now().toString().slice(-6)}`;
+      // HCS-<date>-<random>: unique and not guessable from another order's number
+      const d = new Date();
+      const ymd = `${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+      const orderNumber = `HCS-${ymd}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
 
       // 2. Insert parent order linked to customer_id if signed in (encrypting order contact PII)
       const orderResult = await client.query(
         `
         INSERT INTO public.orders (
           order_number, customer_id, customer_name, customer_email, customer_phone,
-          shipping_address, subtotal, total_amount, payment_method, notes
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+          shipping_address, subtotal, total_amount, payment_method, notes, status_history
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
         RETURNING id, order_number, subtotal, tax, shipping_charge, total_amount,
                   payment_method, payment_status, order_status, created_at;
         `,
@@ -106,13 +120,14 @@ async function ordersRoutes(fastify) {
           orderNumber,
           request.customer?.id || null,
           customerName.trim(),
-          encryptPII(resolvedEmail),
+          resolvedEmail ? encryptPII(resolvedEmail) : "",
           encryptPII(resolvedPhone),
           JSON.stringify(shippingAddress || {}),
           serverSubtotal,
           serverSubtotal,
           paymentMethod,
           notes || null,
+          JSON.stringify([{ status: "placed", at: new Date().toISOString(), by: "customer" }]),
         ]
       );
 
@@ -140,10 +155,12 @@ async function ordersRoutes(fastify) {
         );
         insertedItems.push(itemRes.rows[0]);
 
-        await client.query(
-          "UPDATE public.products SET stock_quantity = stock_quantity - $1, updated_at = NOW() WHERE id = $2",
-          [item.quantity, item.productId]
-        );
+        if (!item.madeToOrder) {
+          await client.query(
+            "UPDATE public.products SET stock_quantity = stock_quantity - $1, updated_at = NOW() WHERE id = $2",
+            [item.quantity, item.productId]
+          );
+        }
       }
 
       // 4. Save customer's full_name during their first checkout if not yet stored
@@ -167,25 +184,27 @@ async function ordersRoutes(fastify) {
       await client.query("ROLLBACK");
       request.log.error(err);
       reply.status(500);
-      return { success: false, message: "Order creation failed", error: err.message };
+      return { success: false, message: "Order creation failed. Please try again." };
     } finally {
       client.release();
     }
   });
 
-  // GET /api/orders/:orderNumber - Track order status by order number (public status summary)
-  fastify.get("/:orderNumber", async (request, reply) => {
+  // GET /api/orders/:orderNumber - One order, only for the customer who placed it
+  fastify.get("/:orderNumber", { preHandler: requireAuth }, async (request, reply) => {
+    if (reply.sent) return reply;
     try {
       const { orderNumber } = request.params;
       const orderRes = await db.query(
         `
-        SELECT id, order_number, shipping_address, subtotal, tax, shipping_charge,
-               total_amount, payment_method, payment_status, order_status, created_at
+        SELECT id, order_number, customer_name, shipping_address, subtotal, tax, shipping_charge,
+               total_amount, payment_method, payment_status, order_status, courier, tracking_number,
+               status_history, created_at, updated_at
         FROM public.orders
-        WHERE order_number = $1
+        WHERE order_number = $1 AND customer_id = $2
         LIMIT 1
         `,
-        [orderNumber]
+        [orderNumber, request.customer.id]
       );
 
       if (orderRes.rows.length === 0) {
@@ -209,7 +228,7 @@ async function ordersRoutes(fastify) {
     } catch (err) {
       request.log.error(err);
       reply.status(500);
-      return { success: false, message: "Database query error", error: err.message };
+      return { success: false, message: "Couldn't load the order. Please try again." };
     }
   });
 }
