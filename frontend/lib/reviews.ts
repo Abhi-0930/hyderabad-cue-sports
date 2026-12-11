@@ -22,7 +22,7 @@ const SAMPLE_REVIEWS: Record<Group, Review[]> = {
   tables: [
     { id: "t1", rating: 5, title: "Plays like a club table", body: "Ball roll is true and the cushions are lively. Installation team levelled it perfectly and left the room spotless.", name: "Rahul M.", city: "Hyderabad", date: "2026-09-14" },
     { id: "t2", rating: 5, title: "Beautiful finish", body: "The wood finish looks even better in person. It has become the centrepiece of our games room.", name: "Sneha R.", city: "Bengaluru", date: "2026-08-02" },
-    { id: "t3", rating: 4, title: "Great table, plan your room", body: "Excellent build quality. Check the room size carefully before ordering — you need space around it for the cue.", name: "Arjun K.", city: "Chennai", date: "2026-07-21" },
+    { id: "t3", rating: 4, title: "Great table, plan your room", body: "Excellent build quality. Check the room size carefully before ordering. You need space around it for the cue.", name: "Arjun K.", city: "Chennai", date: "2026-07-21" },
     { id: "t4", rating: 5, title: "Worth every rupee", body: "Solid slate bed, no roll-off anywhere. Our academy players are very happy with it.", name: "Imran S.", city: "Pune", date: "2026-06-30" },
     { id: "t5", rating: 4, title: "Smooth delivery", body: "Delivered and set up on the promised day. Would have liked a cover included.", name: "Vikram P.", city: "Vijayawada", date: "2026-05-11" },
   ],
