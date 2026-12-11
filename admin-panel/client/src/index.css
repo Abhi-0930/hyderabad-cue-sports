@@ -4295,3 +4295,223 @@ select.ax-input { appearance: none; padding-right: 36px; background-image: url("
 .ax-metric::before { content: none !important; display: none !important; }
 .ax-enquiry.is-new { box-shadow: none; }
 .ax-history { padding-left: 0; border-left: 0; }
+
+/* ---------- Custom dropdown (all admin dropdowns) ---------- */
+.custom-select-container { position: relative; width: 100%; }
+.custom-select-trigger { min-height: 42px; border-color: #d6dfd9; color: var(--ax-ink); font-family: inherit; }
+.custom-select-trigger:disabled { cursor: not-allowed; background: var(--ax-bg); color: var(--ax-faint); }
+.custom-select-chevron { color: var(--ax-muted); transition: transform .18s ease; }
+.custom-select-menu { border-color: var(--ax-line); border-radius: 12px; padding: 6px; max-height: 260px; box-shadow: 0 14px 34px rgba(16, 40, 28, .14), 0 2px 6px rgba(16, 40, 28, .05); }
+.custom-select-container.drop-up .custom-select-menu { top: auto; bottom: calc(100% + 4px); animation-name: selectMenuPopUp; }
+@keyframes selectMenuPopUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.custom-select-item { padding: 9px 10px; border-radius: 8px; font-size: 13.5px; font-family: inherit; color: var(--ax-text); }
+.custom-select-item:hover, .custom-select-item.is-active { background: #f1f6f3; color: var(--ax-forest); }
+.custom-select-item.selected { background: #e9f2ec; color: var(--ax-forest); font-weight: 600; }
+.custom-select-check { color: var(--ax-forest); }
+.ax-select-sm { width: auto; min-width: 150px; }
+.ax-select-sm .custom-select-trigger { min-height: 38px; padding: 6px 12px; font-size: 13.5px; }
+.ax-select-sm .custom-select-menu { min-width: 180px; left: auto; right: 0; }
+.editor-format-select { width: 140px; }
+.media-tag-select { width: 100%; }
+.ax-card-flush:has(.ax-enquiries) { overflow: visible; }
+
+/* ---------- Phones: table rows become cards ---------- */
+.ax-m-only { display: none; }
+@media (max-width: 640px) {
+  /* Shared: drop the header row, each row is a card */
+  .ax-table, .data-table.products-table, .data-table.customers-table { min-width: 0 !important; width: 100%; }
+  .ax-table thead, .data-table.products-table thead, .data-table.customers-table thead { display: none; }
+  .ax-table tbody, .data-table.products-table tbody, .data-table.customers-table tbody { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
+  .ax-table tr, .data-table.products-table tr, .data-table.customers-table tr { display: grid; gap: 6px 12px; padding: 14px; border: 1px solid var(--ax-line); border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgba(16, 40, 28, .04); }
+  .ax-table td, .data-table.products-table td, .data-table.customers-table td { display: block; padding: 0 !important; border: 0 !important; white-space: normal; min-width: 0; }
+  .ax-table tbody tr:hover { background: #fff; }
+  .ax-card-flush .ax-table-wrap, .ax-card .ax-table-wrap { margin: 0; }
+  .ax-card:not(.ax-card-flush) .ax-table-wrap { margin: 4px -16px -16px; }
+  .responsive-table:has(> .products-table), .responsive-table:has(> .customers-table) { overflow: visible !important; }
+  [data-label]::before { content: attr(data-label); display: block; margin-bottom: 2px; color: var(--ax-faint); font-size: 11.5px; font-weight: 500; }
+
+  /* Orders: number + total, then customer and date, then tags */
+  .ax-table-orders tr { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "num total" "cust cust" "date items" "tags tags"; }
+  .ax-table-orders .c-num { grid-area: num; }
+  .ax-table-orders .c-total { grid-area: total; text-align: right; font-size: 15px; }
+  .ax-table-orders .c-cust { grid-area: cust; color: var(--ax-ink); font-weight: 500; }
+  .ax-table-orders .c-date { grid-area: date; font-size: 12.5px; }
+  .ax-table-orders .c-items { grid-area: items; color: var(--ax-muted); font-size: 12.5px; text-align: right; }
+  .ax-table-orders .c-pay { grid-area: tags; }
+  .ax-table-orders .c-status { grid-area: tags; justify-self: end; }
+  .ax-table-orders .c-pay, .ax-table-orders .c-status { margin-top: 6px; }
+  .ax-m-only { display: inline; }
+
+  /* Inventory: product on top, then three labelled controls */
+  .ax-table-stock tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ax-table-stock td:first-child { grid-column: 1 / -1; padding-bottom: 8px !important; border-bottom: 1px solid var(--ax-line-2) !important; }
+  .ax-table-stock td:last-child { grid-column: 1 / -1; }
+  .ax-table-stock .ax-product-cell { min-width: 0; }
+  .ax-table-stock .ax-stock-edit .ax-input { flex: 1; width: auto; }
+
+  /* Products and customers: name + actions on top, labelled facts below */
+  .data-table.products-table tr, .data-table.customers-table tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .data-table .p-check { position: absolute; opacity: 0; pointer-events: none; }
+  .data-table.products-table tr, .data-table.customers-table tr { position: relative; }
+  .data-table tr td.p-name { grid-column: 1 / -1; padding-right: 108px !important; padding-bottom: 8px !important; border-bottom: 1px solid var(--ax-line-2) !important; }
+  .data-table tr td.p-actions { position: absolute; top: 12px; right: 10px; }
+  .data-table.customers-table tr td.p-name { padding-right: 44px !important; }
+  .data-table .p-wide, .data-table .p-status { grid-column: 1 / -1; }
+  .data-table .p-wide { overflow-wrap: anywhere; }
+  .data-table .product-cell, .data-table .person-cell { min-width: 0; }
+  .data-table .row-actions { gap: 2px; }
+  .data-table .row-action { width: 34px; height: 34px; }
+}
+
+/* Fieldsets default to min-width: min-content, which lets long content push them past the screen */
+.ax-fieldset, fieldset { min-width: 0; }
+.ax-order-items li > span, .ax-order-items .ax-mini-name { min-width: 0; }
+.ax-order-items li strong { white-space: nowrap; }
+
+/* ---------- Product form on phones and tablets ---------- */
+@media (max-width: 860px) {
+  /* Steps: numbers only, the current step keeps its name */
+  .wizard-stepper-strip { gap: 2px; padding: 8px; }
+  .stepper-node { padding: 6px; gap: 6px; }
+  .stepper-node:not(.current) .step-label-text { display: none; }
+  .step-arrow { display: none; }
+  .wizard-step-card { padding: 16px !important; }
+  .wizard-step-header { flex-wrap: wrap; gap: 10px; }
+  .wizard-step-header h2 { font-size: 18px !important; }
+}
+
+/* Single-column form grids must be allowed to shrink below their content */
+@media (max-width: 860px) {
+  .step-form-grid, .form-grid, .pricing-grid, .hsn-inputs-grid, .spec-editor, .images-tags-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .step-form-grid > *, .form-grid > * { min-width: 0; }
+  .config-header, .pricing-compliance-header, .custom-spec-header, .form-label-row { flex-wrap: wrap; gap: 8px; }
+  .custom-checkbox-wrap.is-card { min-width: 0; }
+  .custom-checkbox-content { min-width: 0; }
+  .images-tags-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+
+/* Small tables inside the product form scroll inside their own box on phones */
+@media (max-width: 860px) {
+  .config-options-table, .b2b-table, .crates-table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; white-space: nowrap; }
+  .jsonld-code { max-width: 100%; }
+}
+@media (max-width: 860px) { .ax-metrics > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
+
+/* ==========================================================================
+   Shell v3: greeting top bar, phone bottom tab bar, calmer surfaces
+   (flat white cards on light grey, as in large marketplace seller panels)
+   ========================================================================== */
+:root {
+  --ax-bg: #f1f3f6;
+  --ax-line: #e2e6ea;
+  --ax-line-2: #edf0f3;
+  --ax-radius: 12px;
+  --ax-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --ax-bnav-h: 64px;
+}
+
+/* Sidebar: solid colour, no glow */
+.ax-sidebar { background: var(--ax-deep); }
+.ax-brand-mark { background: var(--ax-gold); box-shadow: none; }
+.ax-nav-item { padding: 9px 12px; }
+.ax-nav-item.is-active { background: rgba(198, 161, 91, 0.16); color: #fff; }
+
+/* Top bar: greeting on desktop, brand on phones. The page name lives only in the page heading. */
+.ax-topbar { height: 64px; background: #fff; backdrop-filter: none; }
+.ax-page-title { display: none; }
+.ax-greeting { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.ax-greeting strong { color: var(--ax-ink); font-size: 15px; font-weight: 600; }
+.ax-greeting span { color: var(--ax-muted); font-size: 12.5px; }
+.ax-topbar-brand { display: none; align-items: center; gap: 10px; min-width: 0; }
+.ax-topbar-brand .ax-brand-mark { width: 34px; height: 34px; border-radius: 9px; font-size: 10.5px; }
+.ax-topbar-brand strong { color: var(--ax-ink); font-size: 15px; font-weight: 600; white-space: nowrap; }
+
+/* Page heading */
+.ax-page { gap: 18px; }
+.ax-page-head { align-items: center; }
+.ax-page-head h1, .ax-content h1 { font-size: 24px !important; letter-spacing: -0.015em; }
+.ax-page-head p { margin-top: 4px; font-size: 13.5px; }
+
+/* Cards and tables: thin border, almost no shadow */
+.ax-card, .section-card, .ax-metric, .metric-card { box-shadow: var(--ax-shadow); }
+.ax-card-head h2, .section-card h2 { font-size: 16px !important; }
+.data-table th { background: #f7f8fa; color: #5f6b73; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
+.data-table tbody tr:hover { background: #f8faf9; }
+.ax-metric { gap: 2px; padding: 16px 18px; }
+.ax-metric-icon { width: 36px; height: 36px; margin-bottom: 10px; border-radius: 9px; }
+.ax-metric.is-link:hover { border-color: var(--ax-forest); transform: none; }
+.ax-btn, .ui-button, .ax-ghost-btn, .ax-icon-btn, .ax-input, .search-field, .custom-select-trigger { border-radius: 8px !important; }
+
+/* Phone bottom tab bar */
+.ax-bnav { display: none; }
+
+@media (max-width: 860px) {
+  .ax-greeting, .ax-mobile-menu { display: none !important; }
+  .ax-topbar-brand { display: flex; }
+  .ax-topbar { height: 56px; padding: 0 14px; }
+  .ax-account-btn { padding: 2px; border: 0; }
+  .ax-account-btn svg { display: none; }
+
+  .ax-content { padding-bottom: calc(var(--ax-bnav-h) + 28px + env(safe-area-inset-bottom)); }
+  .ax-page-head { align-items: flex-start; gap: 12px; }
+  .ax-page-head p { font-size: 13px; }
+
+  .ax-bnav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 24;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    height: calc(var(--ax-bnav-h) + env(safe-area-inset-bottom));
+    padding: 6px 4px env(safe-area-inset-bottom);
+    background: #fff; border-top: 1px solid var(--ax-line);
+    box-shadow: 0 -4px 16px -8px rgba(16, 24, 40, 0.12);
+  }
+  .ax-bnav-item {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    min-width: 0; padding: 0; border: 0; background: transparent;
+    color: #6b7770; font: inherit; font-size: 11px; font-weight: 500;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ax-bnav-item svg { box-sizing: content-box; padding: 3px 16px; border-radius: 999px; transition: background .16s ease; }
+  .ax-bnav-item span { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .ax-bnav-item.is-active { color: var(--ax-forest); font-weight: 600; }
+  .ax-bnav-item.is-active svg { background: #e3efe8; }
+  .ax-bnav-item:focus-visible { outline: 2px solid var(--ax-gold); outline-offset: -2px; border-radius: 10px; }
+
+  /* Drawers sit above the tab bar already (z-index 60); give their footers room on notched phones */
+  .ax-drawer-foot { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) { .ax-bnav-item svg { transition: none; } }
+
+/* Laptop widths: 3 + 2 summary cards fill the row instead of leaving a hole */
+@media (min-width: 861px) and (max-width: 1180px) {
+  .ax-metrics { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .ax-metrics > * { grid-column: span 2; }
+  .ax-metrics > :nth-child(4):nth-last-child(2), .ax-metrics > :nth-child(5):last-child { grid-column: span 3; }
+}
+/* Sales chart: plain bars */
+.ax-bar { background: var(--ax-forest) !important; opacity: .85; }
+.ax-bar:hover { background: var(--ax-gold) !important; opacity: 1; }
+
+/* ==========================================================================
+   Type weight: bold (600) is kept for headings and the big dashboard numbers only.
+   Labels, table headings, names, prices, tags, counts and buttons use medium (500)
+   or regular (400), so the headings stand out and the rest reads calmly.
+   ========================================================================== */
+.ax-main :is(strong, b, th, legend, td, button, label, small,
+  .form-label, .ax-label, .field-label, .ax-tag, .status-badge, .publication-dot,
+  .ax-tab span, .tab span, .order-tab span, .form-tab span, .ax-mono, .strong-cell,
+  .product-row-title, .sort-header, .step-label-text, .ax-drawer-head span,
+  .ax-greeting strong, .ax-nav-title, .text-action, .model-text, .table-summary,
+  .ax-mini-name, .ax-switch-row strong, .ax-layout-name strong, .ax-banner-meta strong) {
+  font-weight: 500 !important;
+}
+.ax-main :is(th, legend, .ax-drawer-head span, .form-label, .ax-label) { font-weight: 500 !important; }
+.ax-main td:not(.strong-cell) { font-weight: 400 !important; }
+.ax-main td strong, .ax-main td .ax-mono { font-weight: 500 !important; }
+.ax-sidebar .ax-nav-title { font-weight: 500; }
+
+/* What stays bold */
+.ax-app .ax-main :is(h1, h2, h3, h1 *, h2 *, h3 *),
+.ax-app .ax-main :is(.ax-metric-value, .metric-value),
+.ax-app .ax-main .ax-drawer-head h2 { font-weight: 600 !important; }
+.ax-app .ax-main :is(.ax-metric-label, .ax-metric-note) { font-weight: 400 !important; }
+.ax-avatar, .ax-brand-mark, .product-swatch, .table-avatar { font-weight: 600 !important; }
