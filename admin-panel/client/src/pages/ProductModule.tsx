@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { categoryOptions } from "@/data/phase2Data";
 import { formatINR } from "@/data/mockData";
 import { Button, Checkbox, EmptyState, SectionCard, SelectField, SortIcon, StatusBadge } from "@/components/admin/Primitives";
+import { TableSkeleton } from "@/components/admin/Skeletons";
 import type {
   B2BPriceTier,
   ConfiguratorOption,
@@ -18,7 +19,7 @@ import type {
   SalesMode,
   ShippingCrate,
 } from "@/types/admin";
-import { API_BASE } from "@/lib/api";
+import { API_BASE, adminFetch } from "@/lib/api";
 
 type ProductView =
   | { mode: "list" }
@@ -637,9 +638,11 @@ function makeDraft(): ProductRecord {
 export default function ProductModule({
   products,
   setProducts,
+  loaded = true,
 }: {
   products: ProductRecord[];
   setProducts: React.Dispatch<React.SetStateAction<ProductRecord[]>>;
+  loaded?: boolean;
 }) {
   const [view, setView] = useState<ProductView>({ mode: "list" });
   const [query, setQuery] = useState("");
@@ -689,7 +692,7 @@ export default function ProductModule({
     try {
       await Promise.all(
         toDelete.map((id) =>
-          fetch(`${API_BASE}/api/admin/products/${encodeURIComponent(id)}`, {
+          adminFetch(`/api/admin/products/${encodeURIComponent(id)}`, {
             method: "DELETE",
           })
         )
@@ -713,7 +716,7 @@ export default function ProductModule({
       const targets = updated.filter((p) => targetIds.includes(p.id));
       await Promise.all(
         targets.map((prod) =>
-          fetch(`${API_BASE}/api/admin/products`, {
+          adminFetch(`/api/admin/products`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(prod),
@@ -735,7 +738,7 @@ export default function ProductModule({
         onBack={() => setView({ mode: "list" })}
         onSave={async (saved) => {
           try {
-            const res = await fetch(`${API_BASE}/api/admin/products`, {
+            const res = await adminFetch(`/api/admin/products`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify(saved),
@@ -800,7 +803,7 @@ export default function ProductModule({
           const updatedProduct = { ...product, publication: next };
           setProducts((prev) => prev.map((item) => (item.id === product.id ? updatedProduct : item)));
           try {
-            await fetch(`${API_BASE}/api/admin/products`, {
+            await adminFetch(`/api/admin/products`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify(updatedProduct),
@@ -994,7 +997,7 @@ export default function ProductModule({
                           setProducts((prev) => prev.filter((item) => item.id !== product.id));
                           toast.success("Product deleted");
                           try {
-                            await fetch(`${API_BASE}/api/admin/products/${encodeURIComponent(product.id)}`, {
+                            await adminFetch(`/api/admin/products/${encodeURIComponent(product.id)}`, {
                               method: "DELETE",
                             });
                           } catch (err) {
@@ -1011,7 +1014,8 @@ export default function ProductModule({
               ))}
             </tbody>
           </table>
-          {paged.length === 0 && (
+          {!loaded && <TableSkeleton rows={8} cols={7} />}
+          {loaded && paged.length === 0 && (
             <EmptyState
               title="No products found"
               description="Try a different search or filter, or add a new product."
@@ -2274,7 +2278,7 @@ function ProductForm({
                         placeholder={`Select ${spec.label}...`}
                         options={
                           specVal
-                            ? [{ label: `— Clear selection —`, value: "" }, ...spec.options]
+                            ? [{ label: `Clear selection`, value: "" }, ...spec.options]
                             : spec.options
                         }
                         onChange={(val) => {
