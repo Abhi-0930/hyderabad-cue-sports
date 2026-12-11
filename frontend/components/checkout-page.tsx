@@ -25,7 +25,9 @@ import { isSelected, useStorefront } from "@/components/storefront-shell";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { CountUp } from "@/components/count-up";
 import { useDeliveryLocation } from "@/components/location-picker";
+import { placeOrder } from "@/lib/orders";
 import { RelatedRail } from "@/components/product-detail";
+import { CheckoutSkeleton, Sk } from "@/components/skeletons";
 
 /* ---------------------------------------------------------------
    Checkout — one page, like Amazon's and Flipkart's current checkout:
@@ -105,11 +107,42 @@ export function CheckoutPage() {
       showNotice("Add your delivery address first", "warning");
       return addAddress();
     }
+    // Save the order (payment provider plugs in here later and marks it paid)
     setPaying(true);
-    window.setTimeout(() => {
-      setPaying(false);
-      showNotice("Online payment isn't connected yet", "info");
-    }, 600);
+    placeOrder({
+      customerName: address.name,
+      customerPhone: address.altPhone,
+      shippingAddress: {
+        name: address.name,
+        house: address.house,
+        floor: address.floor,
+        building: address.building,
+        area: address.area,
+        landmark: address.landmark,
+        city: address.city,
+        state: address.state,
+        pincode: address.pincode,
+        label: labelText(address),
+        altPhone: address.altPhone,
+        lat: address.lat,
+        lng: address.lng,
+      },
+      items: items.map((i) => ({ productId: i.id, quantity: i.quantity })),
+    })
+      .then((res) => {
+        if (!res.ok || !res.data.success || !res.data.order) {
+          setPaying(false);
+          showNotice(res.data.message || "Couldn't place the order. Please try again.", "error");
+          return;
+        }
+        // Only the ticked items were ordered; the rest stay in the bag
+        for (const i of items) removeFromCart(i.id);
+        router.replace(`/orders/${encodeURIComponent(res.data.order.order_number)}?placed=1`);
+      })
+      .catch(() => {
+        setPaying(false);
+        showNotice("Couldn't reach the server. Check your connection and try again.", "error");
+      });
   };
 
   /* ---------- states ---------- */
@@ -117,11 +150,7 @@ export function CheckoutPage() {
     return (
       <div className="ck-page">
         <CheckoutHeader />
-        <div className="ck-loading" aria-busy="true" aria-label="Loading checkout">
-          <span />
-          <span />
-          <span />
-        </div>
+        <CheckoutSkeleton />
       </div>
     );
   }
@@ -178,7 +207,7 @@ export function CheckoutPage() {
             </header>
 
             {!addressesReady ? (
-              <div className="ck-loading ck-loading-inline" aria-busy="true"><span /></div>
+              <Sk h={86} r={12} />
             ) : address ? (
               <div className="ck-deliver">
                 <MapPin size={22} weight="fill" className="ck-deliver-pin" />
