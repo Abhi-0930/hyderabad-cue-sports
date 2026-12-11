@@ -1,19 +1,57 @@
-import { useState, type ReactNode } from "react";
-import { Bell, CaretDown as ChevronDown, Question as CircleHelp, Command, TreeStructure as FolderTree, SquaresFour as LayoutDashboard, List as Menu, Package, SidebarSimple as PanelLeftClose, SidebarSimple as PanelLeftOpen, MagnifyingGlass as Search, ShoppingBagOpen as ShoppingBag, Stack as Boxes, Users, X, Layout as LayoutTemplate, SignOut as LogOut } from "@phosphor-icons/react";
-import type { NavItem, NavKey } from "@/types/admin";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  ArrowSquareOut,
+  CaretDown,
+  ChatCircleText,
+  ImagesSquare,
+  List,
+  Package,
+  Rows,
+  ShoppingBagOpen,
+  SidebarSimple,
+  SignOut,
+  SquaresFour,
+  Stack,
+  Users,
+  X,
+  type Icon,
+} from "@phosphor-icons/react";
+import type { NavKey } from "@/types/admin";
 import type { AdminUser } from "@/pages/AdminLogin";
 
-const navItems: NavItem[] = [
-  { key: "dashboard", label: "Home", description: "Store overview" },
-  { key: "orders", label: "Orders", description: "Manage sales" },
-  { key: "products", label: "Products", description: "Catalog & inventory" },
-  { key: "categories", label: "Categories", description: "Store taxonomy" },
-  { key: "inventory", label: "Inventory", description: "Stock controls" },
-  { key: "customers", label: "Customers", description: "Customer records" },
-  { key: "cms", label: "Website CMS", description: "Storefront content" },
+/* Admin layout: grouped sidebar (deep green, gold active marker) + top bar.
+   Groups follow how the shop is run: overview → sales → catalogue → storefront. */
+
+type NavEntry = { key: NavKey; label: string; hint: string; icon: Icon };
+
+const NAV_GROUPS: { title: string; items: NavEntry[] }[] = [
+  { title: "Overview", items: [{ key: "dashboard", label: "Dashboard", hint: "How the store is doing", icon: SquaresFour }] },
+  {
+    title: "Sales",
+    items: [
+      { key: "orders", label: "Orders", hint: "Track and fulfil orders", icon: ShoppingBagOpen },
+      { key: "enquiries", label: "Enquiries", hint: "Call-back requests", icon: ChatCircleText },
+      { key: "customers", label: "Customers", hint: "People who shop with you", icon: Users },
+    ],
+  },
+  {
+    title: "Catalogue",
+    items: [
+      { key: "products", label: "Products", hint: "Tables, cues and accessories", icon: Package },
+      { key: "inventory", label: "Inventory", hint: "Stock levels", icon: Stack },
+    ],
+  },
+  {
+    title: "Storefront",
+    items: [
+      { key: "banners", label: "Banners", hint: "Homepage banners and colours", icon: ImagesSquare },
+      { key: "layout", label: "Homepage layout", hint: "Order and show or hide sections", icon: Rows },
+    ],
+  },
 ];
 
-const iconFor: Record<NavKey, typeof LayoutDashboard> = { dashboard: LayoutDashboard, orders: ShoppingBag, products: Package, categories: FolderTree, inventory: Boxes, customers: Users, cms: LayoutTemplate };
+const ALL_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
+const STORE_URL = (import.meta as { env?: Record<string, string> }).env?.VITE_STORE_URL || "http://localhost:3003";
 
 export function AdminShell({
   active,
@@ -30,7 +68,122 @@ export function AdminShell({
 }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const initials = adminUser?.fullName ? adminUser.fullName.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase() : "AD";
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
 
-  return <div className="admin-app"><aside className={`sidebar ${collapsed ? "sidebar-collapsed" : ""} ${mobileOpen ? "sidebar-mobile-open" : ""}`}><div className="brand-lockup"><div className="brand-mark">HC<span /></div><div className="brand-copy"><strong>Hyderabad</strong><span>Cue Sports</span></div><button className="mobile-close" onClick={() => setMobileOpen(false)} aria-label="Close navigation"><X size={18} /></button></div><div className="store-switcher"><div className="store-avatar">H</div><div className="store-switcher-copy"><strong>HCS Main Store</strong></div><ChevronDown size={15} /></div><nav className="side-nav">{navItems.map((item) => { const Icon = iconFor[item.key]; return <button key={item.key} className={`side-nav-item ${active === item.key ? "active" : ""}`} onClick={() => { onNavigate(item.key); setMobileOpen(false); }} title={collapsed ? item.label : undefined}><Icon size={18} /><span className="nav-item-copy"><strong>{item.label}</strong></span>{item.key === "orders" && <span className="nav-count">8</span>}{item.key === "inventory" && <span className="nav-count nav-count-warn">3</span>}</button>; })}</nav><div className="sidebar-bottom"><button className="side-nav-item"><CircleHelp size={18} /><span className="nav-item-copy"><strong>Help centre</strong></span></button><button className="side-nav-item side-nav-logout" onClick={onLogout} title="Sign out of Admin Panel"><LogOut size={18} /><span className="nav-item-copy"><strong>Sign out</strong></span></button><div className="sidebar-user"><span className="profile-avatar">{initials}</span><span className="nav-item-copy"><strong>{adminUser?.fullName || "Administrator"}</strong></span></div></div><button className="collapse-button" onClick={() => setCollapsed((value) => !value)}>{collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}<span>{collapsed ? "Expand" : "Collapse menu"}</span></button></aside><div className="main-shell"><header className="topbar"><button className="mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Menu size={20} /></button><div className="breadcrumbs"><span className="crumb-muted">HCS Main Store</span><span>/</span><strong>{navItems.find((item) => item.key === active)?.label}</strong></div><div className="topbar-actions"><label className="global-search"><Search size={16} /><input placeholder="Search your store" /><kbd><Command size={11} />K</kbd></label><button className="icon-button"><Bell size={17} /><i /></button><button className="top-profile" onClick={onLogout} title="Click to Sign Out"><span>{initials}</span><LogOut size={14} style={{ opacity: 0.7 }} /></button></div></header><main className="page-content">{children}</main></div>{mobileOpen && <button className="sidebar-scrim" onClick={() => setMobileOpen(false)} aria-label="Close navigation overlay" />}</div>;
+  const name = adminUser?.fullName || "Administrator";
+  const initials = name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "AD";
+  const current = ALL_ITEMS.find((i) => i.key === active) ?? ALL_ITEMS[0];
+  const group = NAV_GROUPS.find((g) => g.items.some((i) => i.key === active))?.title ?? "Overview";
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const close = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [menuOpen]);
+
+  return (
+    <div className={`ax-app ${collapsed ? "is-collapsed" : ""}`}>
+      <aside className={`ax-sidebar ${mobileOpen ? "is-open" : ""}`} aria-label="Admin navigation">
+        <div className="ax-brand">
+          <span className="ax-brand-mark" aria-hidden="true">HCS</span>
+          <span className="ax-brand-copy">
+            <strong>Hyderabad Cue Sports</strong>
+            <span>Store admin</span>
+          </span>
+          <button type="button" className="ax-icon-btn ax-mobile-close" onClick={() => setMobileOpen(false)} aria-label="Close menu">
+            <X size={18} />
+          </button>
+        </div>
+
+        <nav className="ax-nav">
+          {NAV_GROUPS.map((g) => (
+            <div className="ax-nav-group" key={g.title}>
+              <p className="ax-nav-title">{g.title}</p>
+              {g.items.map((item) => {
+                const Ico = item.icon;
+                const isActive = item.key === active;
+                return (
+                  <button
+                    type="button"
+                    key={item.key}
+                    className={`ax-nav-item ${isActive ? "is-active" : ""}`}
+                    aria-current={isActive ? "page" : undefined}
+                    title={collapsed ? item.label : undefined}
+                    onClick={() => {
+                      onNavigate(item.key);
+                      setMobileOpen(false);
+                    }}
+                  >
+                    <Ico size={20} weight={isActive ? "fill" : "regular"} />
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+
+        <div className="ax-sidebar-foot">
+          <div className="ax-user">
+            <span className="ax-avatar" aria-hidden="true">{initials}</span>
+            <span className="ax-user-copy">
+              <strong>{name}</strong>
+              <span>{adminUser?.role ? adminUser.role.replace(/^\w/, (c) => c.toUpperCase()) : "Admin"}</span>
+            </span>
+          </div>
+          <button type="button" className="ax-nav-item ax-collapse" onClick={() => setCollapsed((v) => !v)} aria-label={collapsed ? "Expand menu" : "Collapse menu"}>
+            <SidebarSimple size={20} />
+            <span>{collapsed ? "Expand" : "Collapse menu"}</span>
+          </button>
+        </div>
+      </aside>
+
+      <div className="ax-main">
+        <header className="ax-topbar">
+          <button type="button" className="ax-icon-btn ax-mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Open menu">
+            <List size={22} />
+          </button>
+          <div className="ax-page-title">
+            <span>{group}</span>
+            <strong>{current.label}</strong>
+          </div>
+          <div className="ax-topbar-actions">
+            <a className="ax-ghost-btn" href={STORE_URL} target="_blank" rel="noopener noreferrer">
+              <ArrowSquareOut size={17} />
+              <span>View store</span>
+            </a>
+            <div className="ax-account" ref={menuRef}>
+              <button type="button" className="ax-account-btn" onClick={() => setMenuOpen((v) => !v)} aria-haspopup="menu" aria-expanded={menuOpen}>
+                <span className="ax-avatar" aria-hidden="true">{initials}</span>
+                <CaretDown size={14} weight="bold" />
+              </button>
+              {menuOpen && (
+                <div className="ax-menu" role="menu">
+                  <div className="ax-menu-head">
+                    <strong>{name}</strong>
+                    <span>{adminUser?.email ?? ""}</span>
+                  </div>
+                  <button type="button" role="menuitem" className="ax-menu-item is-danger" onClick={onLogout}>
+                    <SignOut size={17} /> Sign out
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </header>
+        <main className="ax-content">{children}</main>
+      </div>
+
+      {mobileOpen && <button type="button" className="ax-scrim" onClick={() => setMobileOpen(false)} aria-label="Close menu" />}
+    </div>
+  );
 }
