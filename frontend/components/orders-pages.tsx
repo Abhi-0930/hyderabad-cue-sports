@@ -74,7 +74,6 @@ export function MyOrdersPage() {
           <div className="od-empty">
             <span className="od-empty-icon"><Package size={30} /></span>
             <h2>No orders yet</h2>
-            <p>When you place an order it will show up here with its delivery status.</p>
             <Link href="/shop" className="od-btn">Start shopping</Link>
           </div>
         )}
