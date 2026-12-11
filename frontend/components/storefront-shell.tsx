@@ -716,6 +716,13 @@ export function SiteHeader() {
 
                   <div className="mobile-account-links">
                     <Link
+                      href="/orders"
+                      className="mobile-account-link"
+                      onClick={() => setAccountMenuOpen(false)}
+                    >
+                      My orders
+                    </Link>
+                    <Link
                       href="/shop"
                       className="mobile-account-link"
                       onClick={() => setAccountMenuOpen(false)}
@@ -1208,7 +1215,7 @@ export function SiteFooter() {
           <Link href="/" className="hcs-footer-logo" aria-label="Hyderabad Cue Sports Home">
             <img src="/images/hcs-logo-white.png" alt="Hyderabad Cue Sports" width={150} height={44} />
           </Link>
-          <p>Premium snooker tables, cues and accessories — chosen, delivered and set up for players across India.</p>
+          <p>Snooker tables, cues and accessories from Hyderabad. We deliver and set up across India.</p>
           <ul className="hcs-footer-contact">
             <li>
               <MessageCircle size={16} aria-hidden="true" />
@@ -1279,7 +1286,7 @@ function CardImageSlider({ product, href }: { product: Product; href: string }) 
       <Link href={href} className="product-image-link" aria-label={product.name}>
         <div className="pc-slides" ref={trackRef} onScroll={onScroll}>
           {images.map((src, i) => (
-            <img key={`${src}-${i}`} src={src} alt={i === 0 ? product.name : `${product.name} — photo ${i + 1}`} loading={i === 0 ? undefined : "lazy"} draggable={false} />
+            <img key={`${src}-${i}`} src={src} alt={i === 0 ? product.name : `${product.name}, photo ${i + 1}`} loading={i === 0 ? undefined : "lazy"} draggable={false} />
           ))}
         </div>
       </Link>
@@ -1406,6 +1413,10 @@ export function CompactAddButton({ product }: { product: Product }) {
 
   const cardImage = (el: HTMLElement) =>
     el.closest(".product-card")?.querySelector<HTMLImageElement>(".product-image-wrap img");
+
+  if (quantity === 0 && product.availability === "Out of stock") {
+    return <span className="compact-sold-out">Sold out</span>;
+  }
 
   if (quantity === 0) {
     return (
