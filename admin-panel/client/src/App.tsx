@@ -111,5 +111,5 @@ function Router() {
 }
 
 export default function App() {
-  return <ErrorBoundary><ThemeProvider defaultTheme="light"><TooltipProvider><Toaster richColors /><Router /></TooltipProvider></ThemeProvider></ErrorBoundary>;
+  return <ErrorBoundary><ThemeProvider defaultTheme="light"><TooltipProvider><Toaster richColors mobileOffset={{ bottom: "calc(76px + env(safe-area-inset-bottom))" }} /><Router /></TooltipProvider></ThemeProvider></ErrorBoundary>;
 }
