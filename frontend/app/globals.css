@@ -10595,3 +10595,46 @@ h6:not(#_) {
   font-weight: 600 !important;
 }
 html:root body .hcs-auth-badge { font-weight: 700 !important; } /* logo mark keeps its own weight */
+
+/* ---------- Product pagination ---------- */
+.hcs-pager { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-top: 28px; padding: 14px 16px; border: 1px solid #e4e8e5; border-radius: 12px; background: #fff; }
+.hcs-pager-count { margin: 0; color: #5f6b63; font-size: 13.5px; }
+.hcs-pager-controls { display: flex; align-items: center; gap: 8px; }
+.hcs-pager-pages { display: flex; align-items: center; gap: 4px; }
+.hcs-pager-num, .hcs-pager-step { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 38px; border: 1px solid transparent; background: transparent; color: #1f2a24; font: inherit; font-size: 14px; cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
+.hcs-pager-num { min-width: 38px; padding: 0 6px; border-radius: 999px; }
+.hcs-pager-num:hover { background: #eef3ef; }
+.hcs-pager-num.is-current { background: #174b35; color: #fff; cursor: default; }
+.hcs-pager-step { padding: 0 14px; border-color: #d9e0db; border-radius: 999px; background: #fff; color: #174b35; }
+.hcs-pager-step:hover:not(:disabled) { border-color: #174b35; }
+.hcs-pager-step:disabled { opacity: .4; cursor: not-allowed; }
+.hcs-pager-gap { min-width: 20px; color: #8a948d; text-align: center; }
+.hcs-pager-compact { display: none; color: #3c4a42; font-size: 14px; white-space: nowrap; }
+.hcs-pager button:focus-visible { outline: 2px solid #c6a15b; outline-offset: 2px; }
+.ac-section .hcs-pager { margin-top: 18px; padding: 10px 12px; }
+
+@media (max-width: 640px) {
+  .hcs-pager { flex-direction: column-reverse; align-items: stretch; padding: 12px; }
+  .hcs-pager-count { text-align: center; font-size: 12.5px; }
+  .hcs-pager-controls { justify-content: space-between; }
+  .hcs-pager-pages { display: none; }
+  .hcs-pager-compact { display: inline; }
+  .hcs-pager-step { height: 40px; padding: 0 16px; }
+}
+
+/* ==========================================================================
+   Calm hover: nothing lifts, zooms, slides or grows a bigger shadow on hover.
+   Hover only changes colour/border where a rule already does that.
+   ========================================================================== */
+.collection-card:hover img:not(#_), .accessory-card:hover img:not(#_), .product-card:hover .product-image-wrap img:not(#_),
+.accessory-card:hover:not(#_), .mobile-hero-circle-btn:hover:not(#_),
+.arrow-link:hover svg:not(#_), .text-button:hover svg:not(#_), .category-dropdown-item:hover svg:not(#_),
+.statement-banner-cta:hover svg:not(#_), .equipment-card:hover:not(#_), .amazon-deal-card:hover:not(#_) { transform: none; }
+.equipment-nav-btn:hover:not(#_) { transform: translateY(-50%); box-shadow: 0 2px 8px rgba(0, 0, 0, .1); }
+.accessory-card:hover:not(#_), .hcs-loc-gps:hover:not(#_), .od-card:hover:not(#_) { box-shadow: none; }
+.category-showcase-card:hover:not(#_) { box-shadow: 0 4px 18px rgba(0, 0, 0, .08); }
+.promo-banner-card:hover:not(#_) { box-shadow: 0 2px 8px rgba(0, 0, 0, .08); }
+.promo-action-btn.btn-gold:hover:not(#_) { box-shadow: 0 4px 12px rgba(198, 161, 91, .25); }
+.equipment-card:hover:not(#_) { box-shadow: 0 4px 14px rgba(23, 75, 53, .08); }
+.amazon-deal-card:hover:not(#_) { box-shadow: 0 2px 8px rgba(0, 0, 0, .04); }
+.statement-banner-cta:hover:not(#_) { box-shadow: 0 8px 20px rgba(0, 0, 0, .22); }
