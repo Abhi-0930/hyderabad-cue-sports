@@ -436,7 +436,10 @@ async function adminRoutes(fastify) {
           lowStockThreshold: extra.lowStockThreshold ?? 2,
           weight: extra.weight || "",
           dimensions: r.size || extra.dimensions || "",
-          specs: r.specs && typeof r.specs === "object" ? r.specs : {},
+          // Admin works with { name: value }; some rows store a list of { label, value }
+          specs: Array.isArray(r.specs)
+            ? Object.fromEntries(r.specs.filter((x) => x && x.label).map((x) => [String(x.label), String(x.value ?? "")]))
+            : r.specs && typeof r.specs === "object" ? r.specs : {},
           featured: Boolean(r.is_featured),
           bestseller: Boolean(extra.bestseller),
           newArrival: Boolean(extra.newArrival),
