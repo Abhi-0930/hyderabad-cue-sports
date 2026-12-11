@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { Check, CaretDown as ChevronDown, CaretUp as ChevronUp, MagnifyingGlass as Search, SlidersHorizontal } from "@phosphor-icons/react";
 import type { OrderStatus, InventoryStatus } from "@/types/admin";
 
@@ -76,6 +76,7 @@ export function SelectField({
   placeholder = "Select an option",
   className = "",
   disabled = false,
+  ariaLabel,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -83,9 +84,13 @@ export function SelectField({
   placeholder?: string;
   className?: string;
   disabled?: boolean;
+  ariaLabel?: string;
 }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const [dropUp, setDropUp] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   const normalizedOptions = useMemo(() => {
     return options.map((opt) =>
@@ -93,7 +98,22 @@ export function SelectField({
     );
   }, [options]);
 
-  const selectedOption = normalizedOptions.find((opt) => opt.value === value);
+  const selectedIndex = normalizedOptions.findIndex((opt) => opt.value === value);
+  const selectedOption = normalizedOptions[selectedIndex];
+
+  const open = () => {
+    if (disabled) return;
+    // Open upwards when there isn't room below
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (rect) setDropUp(window.innerHeight - rect.bottom < 260 && rect.top > 260);
+    setActive(selectedIndex >= 0 ? selectedIndex : 0);
+    setIsOpen(true);
+  };
+  const choose = (i: number) => {
+    const opt = normalizedOptions[i];
+    if (opt) onChange(opt.value);
+    setIsOpen(false);
+  };
 
   useEffect(() => {
     if (!isOpen) return;
@@ -102,21 +122,39 @@ export function SelectField({
         setIsOpen(false);
       }
     };
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setIsOpen(false);
-    };
     document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [isOpen]);
+
+  // Keep the highlighted option in view
+  useEffect(() => {
+    if (!isOpen || active < 0) return;
+    const el = menuRef.current?.children[active] as HTMLElement | undefined;
+    el?.scrollIntoView({ block: "nearest" });
+  }, [isOpen, active]);
+
+  const onKeyDown = (e: ReactKeyboardEvent) => {
+    if (disabled) return;
+    const last = normalizedOptions.length - 1;
+    if (!isOpen) {
+      if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) {
+        e.preventDefault();
+        open();
+      }
+      return;
+    }
+    if (e.key === "ArrowDown") { e.preventDefault(); setActive((i) => Math.min(last, i + 1)); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setActive((i) => Math.max(0, i - 1)); }
+    else if (e.key === "Home") { e.preventDefault(); setActive(0); }
+    else if (e.key === "End") { e.preventDefault(); setActive(last); }
+    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(active); }
+    else if (e.key === "Escape" || e.key === "Tab") { if (e.key === "Escape") e.preventDefault(); setIsOpen(false); }
+  };
 
   return (
     <div
       ref={containerRef}
-      className={`custom-select-container ${isOpen ? "open" : ""} ${disabled ? "disabled" : ""} ${className}`}
+      className={`custom-select-container ${isOpen ? "open" : ""} ${dropUp ? "drop-up" : ""} ${disabled ? "disabled" : ""} ${className}`}
     >
       <button
         type="button"
@@ -125,9 +163,11 @@ export function SelectField({
           // Prevent stealing focus/selection from active inputs or contentEditable
           e.preventDefault();
         }}
-        onClick={() => !disabled && setIsOpen((prev) => !prev)}
+        onClick={() => (isOpen ? setIsOpen(false) : open())}
+        onKeyDown={onKeyDown}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
+        aria-label={ariaLabel}
         disabled={disabled}
       >
         <span className={`custom-select-value ${!selectedOption && !value ? "placeholder" : ""}`}>
@@ -137,23 +177,22 @@ export function SelectField({
       </button>
 
       {isOpen && (
-        <div className="custom-select-menu" role="listbox">
-          {normalizedOptions.map((opt) => {
+        <div className="custom-select-menu" role="listbox" ref={menuRef}>
+          {normalizedOptions.map((opt, i) => {
             const isSelected = opt.value === value;
             return (
               <button
                 key={opt.value}
                 type="button"
                 role="option"
+                tabIndex={-1}
                 aria-selected={isSelected}
-                className={`custom-select-item ${isSelected ? "selected" : ""}`}
+                className={`custom-select-item ${isSelected ? "selected" : ""} ${i === active ? "is-active" : ""}`}
                 onMouseDown={(e) => {
                   e.preventDefault();
                 }}
-                onClick={() => {
-                  onChange(opt.value);
-                  setIsOpen(false);
-                }}
+                onMouseEnter={() => setActive(i)}
+                onClick={() => choose(i)}
               >
                 <span className="custom-select-item-label">{opt.label}</span>
                 {isSelected && <Check size={14} className="custom-select-check" />}
