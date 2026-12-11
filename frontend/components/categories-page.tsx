@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, Sparkle as Sparkles } from "@phosphor-icons/react";
+import { ArrowRight, SquaresFour } from "@phosphor-icons/react";
 import { Product, products } from "@/lib/products";
 import { buildProductUrl } from "@/lib/url";
 import { mobileCategories } from "@/components/storefront-shell";
@@ -92,7 +92,7 @@ export function AllCategoriesPage() {
       <div className="ac-body">
         <nav className="ac-rail" aria-label="Categories">
           <button type="button" className={`ac-rail-item ${selected === FOR_YOU ? "is-active" : ""}`} onClick={() => choose(FOR_YOU)} aria-current={selected === FOR_YOU}>
-            <span className="ac-rail-img ac-rail-icon"><Sparkles size={24} /></span>
+            <span className="ac-rail-img ac-rail-icon"><SquaresFour size={24} /></span>
             <span className="ac-rail-label">For You</span>
           </button>
           {rail.map(({ cat, image }) => (
