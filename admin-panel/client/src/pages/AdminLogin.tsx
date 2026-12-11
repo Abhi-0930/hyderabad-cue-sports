@@ -57,7 +57,7 @@ export default function AdminLogin({ onLogin }: AdminLoginProps) {
         if (isDbTimeout) {
           setError(
             data?.message ||
-              "Database connection timed out. If on a college or restricted Wi-Fi, port 6543 is blocked — please connect to your mobile hotspot."
+              "Database connection timed out. If on a college or restricted Wi-Fi, port 6543 is blocked. Please connect to your mobile hotspot."
           );
         } else {
           const msg = data?.message || "Invalid admin credentials. Please try again.";
@@ -75,103 +75,89 @@ export default function AdminLogin({ onLogin }: AdminLoginProps) {
   };
 
   return (
-    <div className="admin-login-page">
-      {/* Brand Header matching reference logo with Golden Arc */}
-      <div className="admin-login-brand">
-        <h1 className="admin-brand-title">
-          HYDERABAD<br />CUE SPORTS
-        </h1>
-        <svg
-          className="admin-brand-arc"
-          viewBox="0 0 140 12"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden="true"
-        >
-          <path
-            d="M 2 10 Q 70 0 138 10"
-            stroke="#C9A451"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-          />
-        </svg>
-      </div>
+    <div className="ax-login">
+      <aside className="ax-login-brand" aria-hidden="true">
+        <span className="ax-brand-mark ax-login-mark">HCS</span>
+        <div className="ax-login-brand-copy">
+          <h2>Hyderabad Cue Sports</h2>
+          <p>Orders, products, customers and the homepage, all in one place.</p>
+        </div>
+        <span className="ax-login-foot">Store admin</span>
+      </aside>
 
-      {/* Main Admin Panel Card */}
-      <div className="admin-login-card">
-        <h2 className="admin-card-title">Admin Panel</h2>
+      <main className="ax-login-main">
+        <div className="ax-login-card">
+          <span className="ax-brand-mark ax-login-mark-sm" aria-hidden="true">HCS</span>
+          <h1>Sign in</h1>
+          <p className="ax-login-sub">Use your admin email and password.</p>
 
-        {error && (
-          <div className="admin-login-error" role="alert">
-            <AlertCircle size={16} className="shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
+          {error && (
+            <div className="ax-error ax-login-error" role="alert">
+              <AlertCircle size={18} />
+              <span>{error}</span>
+            </div>
+          )}
 
-        <form onSubmit={handleSubmit} noValidate>
-          {/* Email Input with Mail Icon */}
-          <div className="admin-input-group">
-            <span className="admin-input-icon">
-              <Mail size={18} />
-            </span>
-            <input
-              type="email"
-              className="admin-input"
-              placeholder="Email"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                if (error) setError("");
-              }}
-              required
-            />
-          </div>
+          <form onSubmit={handleSubmit} noValidate className="ax-login-form">
+            <label className="ax-field">
+              <span className="ax-label">Email</span>
+              <span className="ax-input-wrap has-icon">
+                <Mail size={18} />
+                <input
+                  type="email"
+                  className="ax-input"
+                  placeholder="you@hyderabadcuesports.in"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (error) setError("");
+                  }}
+                  required
+                />
+              </span>
+            </label>
 
-          {/* Password Input with Lock & Eye Toggle Icon */}
-          <div className="admin-input-group">
-            <span className="admin-input-icon">
-              <Lock size={18} />
-            </span>
-            <input
-              type={showPassword ? "text" : "password"}
-              className="admin-input admin-input-has-toggle"
-              placeholder="Password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => {
-                setPassword(e.target.value);
-                if (error) setError("");
-              }}
-              required
-            />
-            <button
-              type="button"
-              className="admin-password-toggle"
-              onClick={() => setShowPassword(!showPassword)}
-              aria-label={showPassword ? "Hide password" : "Show password"}
-            >
-              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            <label className="ax-field">
+              <span className="ax-label">Password</span>
+              <span className="ax-input-wrap has-icon ax-password-wrap">
+                <Lock size={18} />
+                <input
+                  type={showPassword ? "text" : "password"}
+                  className="ax-input"
+                  placeholder="Your password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (error) setError("");
+                  }}
+                  required
+                />
+                <button
+                  type="button"
+                  className="ax-password-toggle"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </span>
+            </label>
+
+            <button type="submit" className="ax-btn ax-btn-primary ax-login-submit" disabled={loading}>
+              {loading ? (
+                <>
+                  <Loader2 size={18} className="ax-spin" />
+                  <span>Signing in…</span>
+                </>
+              ) : (
+                <span>Sign in</span>
+              )}
             </button>
-          </div>
-
-          {/* Login Submit Button */}
-          <button
-            type="submit"
-            className="admin-login-btn"
-            disabled={loading}
-          >
-            {loading ? (
-              <>
-                <Loader2 size={18} className="animate-spin" />
-                <span>Signing in...</span>
-              </>
-            ) : (
-              <span>Login</span>
-            )}
-          </button>
-        </form>
-      </div>
+          </form>
+        </div>
+      </main>
     </div>
   );
 }
