@@ -37,7 +37,8 @@ async function customerRoutes(fastify) {
     const ordersRes = await db.query(
       `
       SELECT id, order_number, shipping_address, subtotal, tax, shipping_charge,
-             total_amount, payment_method, payment_status, order_status, created_at
+             total_amount, payment_method, payment_status, order_status, courier,
+             tracking_number, status_history, created_at, updated_at
       FROM public.orders
       WHERE customer_id = $1
       ORDER BY created_at DESC
