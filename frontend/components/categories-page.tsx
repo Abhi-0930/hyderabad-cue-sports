@@ -7,6 +7,7 @@ import { ArrowRight, SquaresFour } from "@phosphor-icons/react";
 import { Product, products } from "@/lib/products";
 import { buildProductUrl } from "@/lib/url";
 import { mobileCategories } from "@/components/storefront-shell";
+import { Pagination, pageSlice } from "@/components/pagination";
 import { applyShopFilters, readShopFilters } from "@/components/shop-filters";
 
 /* ---------------------------------------------------------------
@@ -54,6 +55,28 @@ function Section({ title, children }: { title: string; children: React.ReactNode
     <section className="ac-section">
       <h2>{title}</h2>
       <div className="ac-grid">{children}</div>
+    </section>
+  );
+}
+
+/* Product tiles, 9 per page (3 full rows on phones). The "View all" tile sits on the last page. */
+const TILE_PAGE_SIZE = 9;
+function ProductTiles({ title, items, ribbon, viewAll }: { title: string; items: Product[]; ribbon?: (p: Product) => string | undefined; viewAll?: string }) {
+  const [page, setPage] = useState(1);
+  const ref = useRef<HTMLElement>(null);
+  const paged = pageSlice(items, page, TILE_PAGE_SIZE);
+  const go = (n: number) => {
+    setPage(n);
+    ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  return (
+    <section className="ac-section" ref={ref}>
+      <h2>{title}</h2>
+      <div className="ac-grid">
+        {paged.items.map((p) => <Tile key={p.id} href={buildProductUrl(p, { ref: "hcs_categories" })} image={p.image} label={p.name} ribbon={ribbon?.(p)} />)}
+        {viewAll && paged.page === paged.last && <ViewAllTile href={viewAll} />}
+      </div>
+      <Pagination page={paged.page} last={paged.last} total={items.length} from={paged.from} to={paged.to} onChange={go} />
     </section>
   );
 }
@@ -110,9 +133,7 @@ export function AllCategoriesPage() {
               <ViewAllTile href="/shop" />
             </Section>
 
-            <Section title="Best sellers">
-              {products.filter(isBestSeller).map((p) => <Tile key={p.id} href={buildProductUrl(p, { ref: "hcs_categories" })} image={p.image} label={p.name} ribbon="Best seller" />)}
-            </Section>
+            <ProductTiles title="Best sellers" items={products.filter(isBestSeller)} ribbon={() => "Best seller"} />
 
             <Section title="Snooker tables by size">
               {TABLE_SIZES.map((size) => {
@@ -132,10 +153,7 @@ export function AllCategoriesPage() {
               </Section>
             )}
 
-            <Section title={current.cat.label}>
-              {current.items.map((p) => <Tile key={p.id} href={buildProductUrl(p, { ref: "hcs_categories" })} image={p.image} label={p.name} ribbon={p.badge} />)}
-              <ViewAllTile href={current.cat.href} />
-            </Section>
+            <ProductTiles key={current.cat.id} title={current.cat.label} items={current.items} ribbon={(p) => p.badge} viewAll={current.cat.href} />
           </>}
         </div>
       </div>
