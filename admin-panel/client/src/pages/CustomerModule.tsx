@@ -149,19 +149,19 @@ export default function CustomerModule() {
                 <tbody>
                   {paged.map((customer) => (
                     <tr key={customer.id}>
-                      <td>
+                      <td className="p-name">
                         <button className="person-cell table-link-button" onClick={() => setView({ mode: "detail", customerId: customer.id })}>
                           <span className="table-avatar avatar-1">{customer.initials}</span>
                           <span className="customer-row-name">{formatCustomerName(customer.name)}</span>
                         </button>
                       </td>
-                      <td className="muted-cell">{customer.email}</td>
-                      <td className="muted-cell">{customer.mobile}</td>
-                      <td>{customer.joined}</td>
-                      <td className="strong-cell">{customer.orders}</td>
-                      <td className="strong-cell">{formatINR(customer.spent)}</td>
-                      <td><AccountBadge status={customer.status} /></td>
-                      <td>
+                      <td className="muted-cell p-wide" data-label="Email">{customer.email}</td>
+                      <td className="muted-cell" data-label="Mobile">{customer.mobile}</td>
+                      <td data-label="Registered">{customer.joined}</td>
+                      <td className="strong-cell" data-label="Orders">{customer.orders}</td>
+                      <td className="strong-cell" data-label="Spent">{formatINR(customer.spent)}</td>
+                      <td className="p-status" data-label="Status"><AccountBadge status={customer.status} /></td>
+                      <td className="p-actions">
                         <button className="row-action" onClick={() => setView({ mode: "detail", customerId: customer.id })} aria-label={`View ${customer.name}`}>
                           <MoreHorizontal size={16} />
                         </button>
