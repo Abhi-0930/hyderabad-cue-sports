@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { ProductPage } from "@/components/pages";
 import { resolveProductFromQueryParams, verifyProductUrlSignature } from "@/lib/url";
-import { CircleNotch as Loader2 } from "@phosphor-icons/react";
+import { ProductDetailSkeleton } from "@/components/skeletons";
 
 function ProductQueryContent() {
   const searchParams = useSearchParams();
@@ -33,14 +33,7 @@ function ProductQueryContent() {
 export default function Page() {
   return (
     <Suspense
-      fallback={
-        <div
-          className="container"
-          style={{ minHeight: "60vh", display: "grid", placeItems: "center" }}
-        >
-          <Loader2 size={24} className="hcs-spin" />
-        </div>
-      }
+      fallback={<ProductDetailSkeleton />}
     >
       <ProductQueryContent />
     </Suspense>
