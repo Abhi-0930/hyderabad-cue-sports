@@ -102,6 +102,7 @@ export function ShopToolbar({ allProducts, resultCount }: { allProducts: Product
   const [draft, setDraft] = useState<Draft>({ categoryId: null, size: "all", price: "all", inStock: false });
 
   const push = (params: URLSearchParams) => {
+    params.delete("page"); // a new filter or sort starts from the first page
     const qs = params.toString();
     router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   };
