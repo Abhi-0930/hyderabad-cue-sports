@@ -147,6 +147,7 @@ async function buildServer() {
   await fastify.register(require("./routes/orders"), { prefix: "/api/orders" });
   await fastify.register(require("./routes/inquiries"), { prefix: "/api/inquiries" });
   await fastify.register(require("./routes/admin"), { prefix: "/api/admin" });
+  await fastify.register(require("./routes/site"), { prefix: "/api/site" });
 
   // 3. Health check route with Supabase ping
   fastify.get("/api/health", async (request, reply) => {
