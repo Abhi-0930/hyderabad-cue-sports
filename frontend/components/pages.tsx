@@ -2,32 +2,116 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, FormEvent, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowRight, Check, CaretDown as ChevronDown, CaretLeft as ChevronLeft, CaretRight as ChevronRight, Heart, CircleNotch as Loader2, Minus, Plus, Ruler, MagnifyingGlass as Search, ShieldCheck, ShoppingBagOpen as ShoppingBag, ShoppingCartSimple as ShoppingCart, Sparkle as Sparkles, Star, Truck, X } from "@phosphor-icons/react";
 import { accessoryCategories, accessoryDeals, collectionCards, formatInr, getProduct, Product, products, fetchStorefrontProducts, fetchStorefrontProductBySlug } from "@/lib/products";
 import { ArrowLink, ProductCard, QuickViewModal, SectionHeading, SliderArrows, useStorefront } from "@/components/storefront-shell";
 import { AnimatedAddToCart } from "@/components/animated-add-to-cart";
-import { PromoBannerCarousel } from "@/components/promo-banner-carousel";
+import { PromoBannerCarousel, type PromoSlide } from "@/components/promo-banner-carousel";
+import { tintProps, titleLines, useSiteContent, type SectionKey, type SiteBanner, type SiteContent } from "@/lib/site-content";
 import { ShopByEquipment } from "@/components/shop-by-equipment";
 import { ConsultationPanel, CustomerReviews, NewsletterSignup, ShopBySize } from "@/components/home-sections";
 import { applyShopFilters, readShopFilters, ShopToolbar } from "@/components/shop-filters";
 import { ProductDetailView } from "@/components/product-detail";
+import { ProductCardSkeleton, ProductDetailSkeleton, ProductGridSkeleton } from "@/components/skeletons";
 import { buildProductUrl, verifyProductUrlSignature } from "@/lib/url";
 
-export function HomePage() {
+/* ---------- Homepage banners (content from the admin panel) ---------- */
+
+/** Promo theme → its built-in decoration */
+function toPromoSlide(b: SiteBanner): PromoSlide {
+  const theme = (["dark", "light", "accessories", "scoreboards"].includes(b.theme) ? b.theme : "dark") as PromoSlide["theme"];
+  return {
+    id: b.id,
+    kicker: b.kicker ?? undefined,
+    title: b.title,
+    subtitle: b.subtitle ?? undefined,
+    buttonText: b.ctaLabel,
+    href: b.ctaHref,
+    image: b.image,
+    alt: b.imageAlt || b.title,
+    theme,
+    hasUnderline: theme === "light",
+    isRibbonBadge: theme === "accessories",
+    hasGoldBar: theme === "scoreboards",
+    customColor: b.customColor ?? undefined,
+  };
+}
+
+function BannerTitle({ banner }: { banner: SiteBanner }) {
+  const lines = titleLines(banner.title);
+  return (
+    <>
+      {lines.map((line, i) => (
+        <Fragment key={i}>
+          {line}
+          {i < lines.length - 1 ? <br /> : null}
+        </Fragment>
+      ))}
+      {banner.highlight ? <>{lines.length > 1 ? <br /> : " "}<em>{banner.highlight}</em></> : null}
+    </>
+  );
+}
+
+function HeroBanner({ banner }: { banner: SiteBanner }) {
+  const tint = tintProps(banner.customColor);
+  return (
+    <section className={`hero-section ${tint.className}`.trim()} style={tint.style}>
+      <div className="hero-media">
+        <img src={banner.image} alt={banner.imageAlt || ""} />
+        <div className="hero-media-fade" />
+      </div>
+      <div className="hero-content container">
+        <div className="hero-copy">
+          <h1><BannerTitle banner={banner} /></h1>
+          {banner.subtitle && <p>{banner.subtitle}</p>}
+          <div className="hero-actions">
+            <Link href={banner.ctaHref} className="button button-dark">
+              {banner.ctaLabel} <ArrowRight size={15} />
+            </Link>
+            {banner.cta2Label && banner.cta2Href && (
+              <Link href={banner.cta2Href} className="button button-light">
+                {banner.cta2Label}
+              </Link>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function StatementBanner({ banner }: { banner: SiteBanner }) {
+  const tint = tintProps(banner.customColor);
+  return (
+    <section className={`statement-banner ${tint.className}`.trim()} style={tint.style}>
+      <div className="statement-banner-image"><img src={banner.image} alt={banner.imageAlt || ""} /></div>
+      <div className="statement-banner-content">
+        <h2><BannerTitle banner={banner} /></h2>
+        {banner.subtitle && <p>{banner.subtitle}</p>}
+        <Link href={banner.ctaHref} className="statement-banner-cta">{banner.ctaLabel} <ArrowRight size={17} /></Link>
+      </div>
+    </section>
+  );
+}
+
+export function HomePage({ siteContent }: { siteContent?: SiteContent | null } = {}) {
   const [quickProduct, setQuickProduct] = useState<Product | null>(null);
   const { showNotice } = useStorefront();
   const sliderRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
   const [featuredProductsList, setFeaturedProductsList] = useState<Product[]>(() => products.slice(0, 8));
+  const [featuredReady, setFeaturedReady] = useState(false);
+  // Banners and section order come from the admin panel (built-in copy until then)
+  const { banners, layout } = useSiteContent(siteContent);
 
   useEffect(() => {
-    fetchStorefrontProducts().then((all) => {
-      if (all && all.length > 0) {
-        setFeaturedProductsList(all.slice(0, 8));
-      }
-    });
+    fetchStorefrontProducts()
+      .then((all) => {
+        if (all && all.length > 0) setFeaturedProductsList(all.slice(0, 8));
+      })
+      .finally(() => setFeaturedReady(true));
   }, []);
 
   const updateScrollButtons = () => {
@@ -61,154 +145,142 @@ export function HomePage() {
     });
   };
 
-  return <>
-    <section className="hero-section">
-      <div className="hero-media">
-        <img src="/images/snooker-hero.jpg" alt="Professional snooker table in an elegant room" />
-        <div className="hero-media-fade" />
-      </div>
-      <div className="hero-content container">
-        <div className="hero-copy">
-          <h1>
-            Where every<br />
-            shot begins with<br />
-            <em>excellence.</em>
-          </h1>
-          <div className="hero-actions">
-            <Link href="/shop?category=Snooker+Tables" className="button button-dark">
-              Shop Tables <ArrowRight size={15} />
+  const hero = banners.find((b) => b.placement === "hero");
+  const statement = banners.find((b) => b.placement === "statement");
+  const promoSlides = banners
+    .filter((b) => b.placement === "promo")
+    .sort((a, b) => a.position - b.position)
+    .map(toPromoSlide);
+
+  // Every homepage section, by the key the admin panel uses to order / hide it
+  const sections: Record<SectionKey, ReactNode> = {
+    hero: hero ? <HeroBanner banner={hero} /> : null,
+    categories: (
+      <section className="category-showcase-section">
+        <div className="container">
+          <div className="category-showcase-grid">
+            <Link href="/shop?category=Snooker+Tables" className="category-showcase-card">
+              <div className="category-showcase-media">
+                <img src="/images/categories/cat-snooker-tables.jpg" alt="Snooker Tables" />
+                <div className="category-showcase-overlay" />
+              </div>
+              <div className="category-showcase-content">
+                <span>Snooker Tables</span>
+              </div>
             </Link>
-            <Link href="/shop" className="button button-light">
-              Shop Equipment
+            <Link href="/shop?category=Cue+Equipment" className="category-showcase-card">
+              <div className="category-showcase-media">
+                <img src="/images/categories/cat-cue-equipment.jpg" alt="Cue Equipment" />
+                <div className="category-showcase-overlay" />
+              </div>
+              <div className="category-showcase-content">
+                <span>Cue Equipment</span>
+              </div>
+            </Link>
+            <Link href="/shop?category=Table+Accessories" className="category-showcase-card">
+              <div className="category-showcase-media">
+                <img src="/images/categories/cat-table-accessories.jpg" alt="Table Accessories" />
+                <div className="category-showcase-overlay" />
+              </div>
+              <div className="category-showcase-content">
+                <span>Table Accessories</span>
+              </div>
+            </Link>
+            <Link href="/shop?category=Scoreboards" className="category-showcase-card">
+              <div className="category-showcase-media">
+                <img src="/images/categories/cat-scoreboards.jpg" alt="Scoreboards" />
+                <div className="category-showcase-overlay" />
+              </div>
+              <div className="category-showcase-content">
+                <span>Scoreboards</span>
+              </div>
             </Link>
           </div>
         </div>
-      </div>
-    </section>
-
-    <section className="category-showcase-section">
-      <div className="container">
-        <div className="category-showcase-grid">
-          <Link href="/shop?category=Snooker+Tables" className="category-showcase-card">
-            <div className="category-showcase-media">
-              <img src="/images/categories/cat-snooker-tables.jpg" alt="Snooker Tables" />
-              <div className="category-showcase-overlay" />
-            </div>
-            <div className="category-showcase-content">
-              <span>Snooker Tables</span>
-            </div>
-          </Link>
-          <Link href="/shop?category=Cue+Equipment" className="category-showcase-card">
-            <div className="category-showcase-media">
-              <img src="/images/categories/cat-cue-equipment.jpg" alt="Cue Equipment" />
-              <div className="category-showcase-overlay" />
-            </div>
-            <div className="category-showcase-content">
-              <span>Cue Equipment</span>
-            </div>
-          </Link>
-          <Link href="/shop?category=Table+Accessories" className="category-showcase-card">
-            <div className="category-showcase-media">
-              <img src="/images/categories/cat-table-accessories.jpg" alt="Table Accessories" />
-              <div className="category-showcase-overlay" />
-            </div>
-            <div className="category-showcase-content">
-              <span>Table Accessories</span>
-            </div>
-          </Link>
-          <Link href="/shop?category=Scoreboards" className="category-showcase-card">
-            <div className="category-showcase-media">
-              <img src="/images/categories/cat-scoreboards.jpg" alt="Scoreboards" />
-              <div className="category-showcase-overlay" />
-            </div>
-            <div className="category-showcase-content">
-              <span>Scoreboards</span>
-            </div>
-          </Link>
-        </div>
-      </div>
-    </section>
-
-    <section className="featured-products-section">
-      <div className="featured-products-container">
-        <div className="featured-header">
-          <h2 className="featured-title">Featured Products</h2>
-          <Link href="/shop" className="featured-view-all" aria-label="View all featured products">
-            <ChevronRight size={22} className="view-all-arrow" />
-          </Link>
-        </div>
-
-        {/* 1-Row Continuous Gesture Sliding Container with Desktop Arrow Controls */}
-        <div className="featured-slider-wrapper">
-          <button
-            className={`featured-slide-nav prev ${canScrollLeft ? "visible" : "hidden"}`}
-            onClick={() => slide("left")}
-            aria-label="Slide previous products"
-            tabIndex={canScrollLeft ? 0 : -1}
-          >
-            <ChevronLeft size={20} />
-          </button>
-
-          <div className="featured-cards-grid" ref={sliderRef}>
-            {featuredProductsList.map((product) => (
-              <ProductCard key={product.id} product={product} refTag="hcs_hp_featured" />
-            ))}
-          </div>
-
-          <button
-            className={`featured-slide-nav next ${canScrollRight ? "visible" : "hidden"}`}
-            onClick={() => slide("right")}
-            aria-label="Slide next products"
-            tabIndex={canScrollRight ? 0 : -1}
-          >
-            <ChevronRight size={20} />
-          </button>
-        </div>
-
-
-      </div>
-    </section>
-
-    {/* Promotional Banner Card Carousel */}
-    <PromoBannerCarousel />
-
-    {/* Shop by Equipment (Amazon & Flipkart Inspired Equipment Rail with Arrows) */}
-    <ShopByEquipment />
-
-    {/* Everything You Need For The Game - Amazon-Style Deals Quadrant */}
-    <section className="accessories-section">
-      <div className="container">
-        <div className="amazon-deals-container">
-          <div className="amazon-deals-header">
-            <h2 className="amazon-deals-title">Everything you need for the game</h2>
-            <Link href="/shop?type=accessory" className="amazon-deals-arrow-link" aria-label="Explore all accessories">
-              <ChevronRight size={22} className="amazon-deals-arrow" />
+      </section>
+    ),
+    featured: (
+      <section className="featured-products-section">
+        <div className="featured-products-container">
+          <div className="featured-header">
+            <h2 className="featured-title">Featured Products</h2>
+            <Link href="/shop" className="featured-view-all" aria-label="View all featured products">
+              <ChevronRight size={22} className="view-all-arrow" />
             </Link>
           </div>
 
-          <div className="amazon-deals-grid">
-            {accessoryDeals.map((item) => (
-              <Link href={item.link} className="amazon-deal-card" key={item.id}>
-                <div className="amazon-deal-media">
-                  <img src={item.image} alt={item.name} />
-                </div>
-                <div className="amazon-deal-body">
-                  <h3 className="amazon-deal-name">{item.name}</h3>
-                  <span className="amazon-deal-subtext">{item.subtitle}</span>
-                </div>
+          {/* 1-Row Continuous Gesture Sliding Container with Desktop Arrow Controls */}
+          <div className="featured-slider-wrapper">
+            <button
+              className={`featured-slide-nav prev ${canScrollLeft ? "visible" : "hidden"}`}
+              onClick={() => slide("left")}
+              aria-label="Slide previous products"
+              tabIndex={canScrollLeft ? 0 : -1}
+            >
+              <ChevronLeft size={20} />
+            </button>
+
+            <div className="featured-cards-grid" ref={sliderRef}>
+              {featuredReady
+                ? featuredProductsList.map((product) => (
+                    <ProductCard key={product.id} product={product} refTag="hcs_hp_featured" />
+                  ))
+                : Array.from({ length: 4 }).map((_, i) => <ProductCardSkeleton key={i} />)}
+            </div>
+
+            <button
+              className={`featured-slide-nav next ${canScrollRight ? "visible" : "hidden"}`}
+              onClick={() => slide("right")}
+              aria-label="Slide next products"
+              tabIndex={canScrollRight ? 0 : -1}
+            >
+              <ChevronRight size={20} />
+            </button>
+          </div>
+
+
+        </div>
+      </section>
+    ),
+    promo: promoSlides.length ? <PromoBannerCarousel slides={promoSlides} /> : null,
+    equipment: <ShopByEquipment />,
+    accessories: (
+      <section className="accessories-section">
+        <div className="container">
+          <div className="amazon-deals-container">
+            <div className="amazon-deals-header">
+              <h2 className="amazon-deals-title">Everything you need for the game</h2>
+              <Link href="/shop?type=accessory" className="amazon-deals-arrow-link" aria-label="Explore all accessories">
+                <ChevronRight size={22} className="amazon-deals-arrow" />
               </Link>
-            ))}
+            </div>
+
+            <div className="amazon-deals-grid">
+              {accessoryDeals.map((item) => (
+                <Link href={item.link} className="amazon-deal-card" key={item.id}>
+                  <div className="amazon-deal-media">
+                    <img src={item.image} alt={item.name} />
+                  </div>
+                  <div className="amazon-deal-body">
+                    <h3 className="amazon-deal-name">{item.name}</h3>
+                    <span className="amazon-deal-subtext">{item.subtitle}</span>
+                  </div>
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    ),
+    statement: statement ? <StatementBanner banner={statement} /> : null,
+    sizes: <ShopBySize />,
+    reviews: <CustomerReviews />,
+    consultation: <ConsultationPanel />,
+    newsletter: <NewsletterSignup />,
+  };
 
-    <section className="statement-banner"><div className="statement-banner-image"><img src="/images/snooker-detail.jpg" alt="Close view of a professional snooker table" /></div><div className="statement-banner-content"><h2>Create your perfect <em>snooker space.</em></h2><p>Explore premium snooker tables for homes, clubs and professional playing environments.</p><Link href="/shop" className="statement-banner-cta">Explore collection <ArrowRight size={17} /></Link></div></section>
-
-    <ShopBySize />
-    <CustomerReviews />
-    <ConsultationPanel />
-    <NewsletterSignup />
+  return <>
+    {layout.filter((l) => l.visible).map((l) => <Fragment key={l.key}>{sections[l.key]}</Fragment>)}
     <QuickViewModal product={quickProduct} onClose={() => setQuickProduct(null)} />
   </>;
 }
@@ -220,13 +292,15 @@ export function ShopPage() {
   const filters = readShopFilters(searchParams);
   const [quickProduct, setQuickProduct] = useState<Product | null>(null);
   const [liveProducts, setLiveProducts] = useState<Product[]>(products);
+  // Show skeleton cards until the live catalogue arrives (falls back to the built-in list)
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    fetchStorefrontProducts().then((data) => {
-      if (data && data.length > 0) {
-        setLiveProducts(data);
-      }
-    });
+    fetchStorefrontProducts()
+      .then((data) => {
+        if (data && data.length > 0) setLiveProducts(data);
+      })
+      .finally(() => setReady(true));
   }, []);
 
   const filterKey = searchParams.toString();
@@ -235,7 +309,7 @@ export function ShopPage() {
 
   return <>
     <section className="shop-section">
-      <div className="shop-body"><ShopToolbar allProducts={liveProducts} resultCount={filteredProducts.length} /><div className="shop-layout"><div className="shop-results">{filteredProducts.length > 0 ? <div className="product-grid shop-product-grid">{filteredProducts.map((product) => <ProductCard key={product.id} product={product} onQuickView={setQuickProduct} />)}</div> : <div className="shop-empty"><span className="shop-empty-icon"><Search size={26} /></span><h2>No products here yet</h2><p>Try another category or search for something else.</p><Link href="/shop" className="shop-empty-btn">View all products <ArrowRight size={16} /></Link></div>}</div></div></div></section>
+      <div className="shop-body"><ShopToolbar allProducts={liveProducts} resultCount={filteredProducts.length} /><div className="shop-layout"><div className="shop-results">{!ready ? <ProductGridSkeleton /> : filteredProducts.length > 0 ? <div className="product-grid shop-product-grid">{filteredProducts.map((product) => <ProductCard key={product.id} product={product} onQuickView={setQuickProduct} />)}</div> : <div className="shop-empty"><span className="shop-empty-icon"><Search size={26} /></span><h2>No products here yet</h2><p>Try another category or search for something else.</p><Link href="/shop" className="shop-empty-btn">View all products <ArrowRight size={16} /></Link></div>}</div></div></div></section>
     <QuickViewModal product={quickProduct} onClose={() => setQuickProduct(null)} />
   </>;
 }
@@ -287,28 +361,19 @@ export function ProductPage({
     return (
       <section className="not-found section">
         <div className="container">
-          <span className="eyebrow">Security Warning · Link Modified</span>
-          <h1>Invalid or modified product link</h1>
-          <p>
-            The query parameters on this link do not match our verified catalogue signature.
-            To protect your checkout security, please access the product from our authentic range.
-          </p>
+          <span className="eyebrow">Link not valid</span>
+          <h1>This product link doesn&apos;t work</h1>
+          <p>Part of the link has been changed. Open the product from the shop instead.</p>
           <Link href="/shop" className="button button-dark">
-            Browse Authentic Products <ArrowRight size={16} />
+            Go to the shop <ArrowRight size={16} />
           </Link>
         </div>
       </section>
     );
   }
 
-  if (loading && !product) {
-    return (
-      <div className="container" style={{ minHeight: "60vh", display: "grid", placeItems: "center" }}>
-        <Loader2 size={28} className="hcs-spin" />
-      </div>
-    );
-  }
+  if (loading && !product) return <ProductDetailSkeleton />;
 
-  if (!product) return <section className="not-found section"><div className="container"><span className="eyebrow">404 · Product not found</span><h1>This frame is still being set.</h1><p>The product you are looking for is not part of the demo catalogue.</p><Link href="/shop" className="button button-dark">Back to collection <ArrowRight size={16} /></Link></div></section>;
+  if (!product) return <section className="not-found section"><div className="container"><span className="eyebrow">Product not found</span><h1>We couldn't find that product.</h1><p>It may have been removed, or the link is wrong.</p><Link href="/shop" className="button button-dark">See all products <ArrowRight size={16} /></Link></div></section>;
   return <ProductDetailView product={product} />;
 }
