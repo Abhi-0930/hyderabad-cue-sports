@@ -5,6 +5,7 @@ import { FormEvent, useMemo, useState } from "react";
 import { ArrowRight, Check, CaretRight as ChevronRight, Ruler, Star } from "@phosphor-icons/react";
 import { formatInr, products } from "@/lib/products";
 import { useStorefront, whatsappUrl } from "@/components/storefront-shell";
+import { CallbackButton } from "@/components/callback-form";
 
 /* Homepage sections shown after the "Create your perfect snooker space" banner:
    shop by table size → customer reviews → consultation → newsletter.
@@ -74,7 +75,7 @@ const REVIEWS = [
     name: "Sample customer",
     city: "Hyderabad",
     product: "12 FT Tournament Table",
-    text: "The proportions, the finish, the way the table settles into the room — this is exactly the feeling we wanted.",
+    text: "The proportions, the finish, the way the table sits in the room. It's exactly what we wanted.",
   },
   {
     name: "Sample customer",
@@ -136,7 +137,7 @@ export function ConsultationPanel() {
       <div className="home-consult-panel">
         <div className="home-consult-copy">
           <h2>Not sure which table fits your room?</h2>
-          <p>Share your room size on WhatsApp and we’ll suggest the right table, cloth and lighting — free, no obligation.</p>
+          <p>Share your room size on WhatsApp and we’ll suggest the right table, cloth and lighting. It's free.</p>
           <div className="home-consult-actions">
             <a
               className="home-consult-whatsapp"
@@ -149,6 +150,7 @@ export function ConsultationPanel() {
               </svg>
               Chat on WhatsApp
             </a>
+            <CallbackButton className="home-consult-callback" interest="Table consultation (homepage)" />
             <Link href="/shop?category=Snooker+Tables" className="home-consult-secondary">
               Browse tables <ArrowRight size={16} />
             </Link>
@@ -186,7 +188,7 @@ export function NewsletterSignup() {
     if (!email.trim()) return;
     // Not connected to an email service yet — nothing is sent.
     setSubscribed(true);
-    showNotice("Thank you — you're on the list.", "success");
+    showNotice("Thanks, you're on the list.", "success");
   };
 
   return (
@@ -194,7 +196,7 @@ export function NewsletterSignup() {
       <div className="home-newsletter-panel">
         <div className="home-newsletter-copy">
           <h2>Get new arrivals &amp; offers first</h2>
-          <p>Occasional updates on new tables, cues and accessories. No spam — unsubscribe anytime.</p>
+          <p>Occasional updates on new tables, cues and accessories. Unsubscribe anytime.</p>
         </div>
         {subscribed ? (
           <div className="home-newsletter-done" role="status">
