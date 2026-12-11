@@ -3,7 +3,7 @@ import { WarningCircle as AlertCircle, Warning as AlertTriangle, ArrowLeft, Arro
 import { toast } from "sonner";
 import { categoryOptions } from "@/data/phase2Data";
 import { formatINR } from "@/data/mockData";
-import { Button, Checkbox, EmptyState, SectionCard, SelectField, SortIcon, StatusBadge } from "@/components/admin/Primitives";
+import { Button, Checkbox, EmptyState, Pager, pageSlice, SectionCard, SelectField, SortIcon, StatusBadge } from "@/components/admin/Primitives";
 import { TableSkeleton } from "@/components/admin/Skeletons";
 import type {
   B2BPriceTier,
@@ -674,7 +674,7 @@ export default function ProductModule({
   const [sort, setSort] = useState<{ key: keyof ProductRecord; direction: "asc" | "desc" } | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const [page, setPage] = useState(1);
-  const pageSize = 6;
+  const pageSize = 10;
 
   const visibleProducts = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -695,8 +695,8 @@ export default function ProductModule({
     );
   }, [category, products, publication, query, sort, stock]);
 
-  const paged = visibleProducts.slice((page - 1) * pageSize, page * pageSize);
-  const totalPages = Math.max(1, Math.ceil(visibleProducts.length / pageSize));
+  const pageInfo = pageSlice(visibleProducts, page, pageSize);
+  const paged = pageInfo.items;
   const toggleSort = (key: keyof ProductRecord) =>
     setSort((current) =>
       current?.key === key ? { key, direction: current.direction === "asc" ? "desc" : "asc" } : { key, direction: "asc" }
@@ -1044,29 +1044,7 @@ export default function ProductModule({
             />
           )}
         </div>
-        <div className="table-footer">
-          <div className="pagination" style={{ marginLeft: "auto" }}>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page === 1}
-              onClick={() => setPage((current) => Math.max(1, current - 1))}
-            >
-              Previous
-            </Button>
-            <span>
-              Page {page} of {totalPages}
-            </span>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page === totalPages}
-              onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
-            >
-              Next
-            </Button>
-          </div>
-        </div>
+        <Pager page={pageInfo.page} last={pageInfo.last} total={visibleProducts.length} from={pageInfo.from} to={pageInfo.to} onChange={setPage} />
       </SectionCard>
     </div>
   );
@@ -1913,7 +1891,6 @@ function ProductForm({
         <div className="wizard-step-header">
           <div>
             <h2>{currentMeta.title}</h2>
-            <p>{currentMeta.subtitle}</p>
           </div>
         </div>
 
@@ -2041,7 +2018,6 @@ function ProductForm({
                   <ShieldCheck size={18} className="text-forest" />
                   <div>
                     <strong>India Legal Metrology & E-Commerce Compliance</strong>
-                    <p>Mandatory disclosures required under Consumer Protection (E-Commerce) Rules 2020.</p>
                   </div>
                 </div>
 
@@ -2214,7 +2190,6 @@ function ProductForm({
                           : "Auto: Calculated (Last 90 Days)"}
                       </span>
                     </div>
-                    <p>Calculates automatically from sales volume in the trailing 90 days (14+ orders).</p>
                     <SelectForm
                       label="Override"
                       value={form.bestsellerOverride || "auto"}
@@ -2237,7 +2212,6 @@ function ProductForm({
                           : "Auto: 45 Days Active"}
                       </span>
                     </div>
-                    <p>Set automatically for 45 days after publishing live, then gracefully rolls off.</p>
                     <SelectForm
                       label="Override"
                       value={form.newArrivalOverride || "auto"}
@@ -2254,7 +2228,6 @@ function ProductForm({
                       <strong>Featured Product</strong>
                       <span className="calc-status-tag">{form.featured ? "Featured" : "Standard"}</span>
                     </div>
-                    <p>Pinned to homepage hero carousels and top recommendations.</p>
                     <Checkbox
                       checked={!!form.featured}
                       onChange={(checked) => set("featured", checked)}
@@ -2534,7 +2507,6 @@ function ProductForm({
                 <div className="variants-header">
                   <div>
                     <strong>Product Variant Matrix</strong>
-                    <p>Add distinct SKUs with individual pricing, inventory and thumbnail</p>
                   </div>
                   <Button variant="outline" size="sm" onClick={handleAddVariant}>
                     <Plus size={14} /> Add Variant
@@ -2655,7 +2627,6 @@ function ProductForm({
                   <IndianRupee size={18} className="text-forest" />
                   <div>
                     <strong>India Legal Metrology Pricing Compliance</strong>
-                    <p>Maximum Retail Price (MRP) must be listed; Selling Price cannot exceed MRP.</p>
                   </div>
                 </div>
 
@@ -2814,7 +2785,6 @@ function ProductForm({
                   <Layers size={18} className="text-forest" />
                   <div>
                     <strong>Commercial Club & B2B Volume Pricing Breaks</strong>
-                    <p>Clubs purchasing 5+ or 10+ tables receive wholesale tiered deductions.</p>
                   </div>
                 </div>
 
@@ -3064,7 +3034,6 @@ function ProductForm({
                 <div className="media-header">
                   <div>
                     <strong>High-Resolution Photography Gallery & Media Tags</strong>
-                    <p>Tag images as Hero, Detail / Macro, Lifestyle, or Dimension Blueprint</p>
                   </div>
                   <Button
                     variant="outline"
@@ -3176,7 +3145,6 @@ function ProductForm({
                       <Package size={18} className="text-forest" />
                       <div>
                         <strong>Multi-Package Crate Logistics Breakdown</strong>
-                        <p>A full 12ft table ships in 5–7 specialized crates (slates, frame, turned legs, cushions).</p>
                       </div>
                     </div>
 
@@ -3335,7 +3303,6 @@ function ProductForm({
                   <AlertCircle size={20} />
                   <div>
                     <strong>Shipping configuration is skipped for this product.</strong>
-                    <p>No freight crates required.</p>
                   </div>
                 </div>
               )}
@@ -3352,7 +3319,6 @@ function ProductForm({
                   <ShieldCheck size={18} className="text-forest" />
                   <div>
                     <strong>Component-by-Component Warranty Breakdown</strong>
-                    <p>Specify exact warranties for slate slabs, seasoned timber frame, cushions, and baize cloth.</p>
                   </div>
                 </div>
 
@@ -3456,7 +3422,6 @@ function ProductForm({
                   <Box size={18} className="text-forest" />
                   <div>
                     <strong>'Complete the Room' Bundle Builder</strong>
-                    <p>Combine table, canopy lighting, cue rack, and scoreboards into a discounted package.</p>
                   </div>
                 </div>
 
@@ -3485,7 +3450,6 @@ function ProductForm({
                   <Wrench size={18} className="text-forest" />
                   <div>
                     <strong>Consumable Spare Parts & Maintenance Replacements</strong>
-                    <p>Replacements and wear items recommended to customers.</p>
                   </div>
                 </div>
 
