@@ -306,9 +306,6 @@ export function PromoBannerCarousel({
                       <h3 className="promo-title-text">{slide.title}</h3>
                     )}
 
-                    {slide.subtitle && (
-                      <p className="promo-subtitle-text">{slide.subtitle}</p>
-                    )}
 
                     {slide.hasUnderline && (
                       <svg className="promo-title-curve" viewBox="0 0 160 12" fill="none" aria-hidden="true">
